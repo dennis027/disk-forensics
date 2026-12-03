@@ -1,0 +1,14 @@
+# Django 5.2 is the current LTS line (security support into 2028).
+Django>=5.2.8,<5.3
+djangorestframework==3.18.3
+django-filter==26.2
+drf-spectacular==0.30.0
+channels==4.3.2
+channels-redis==4.3.0
+celery==5.7.0
+redis==8.2.0
+psycopg[binary]==3.3.9
+uvicorn[standard]==0.55.0
+weasyprint==70.0
+pytest==9.2.0
+pytest-django==4.14.0

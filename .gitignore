@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+node_modules/
+frontend/dist/
+frontend/.angular/
+.pytest_cache/
+engine/tests/fixtures/build/
+demo/build/
+*.egg-info/

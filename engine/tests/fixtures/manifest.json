@@ -1,0 +1,75 @@
+{
+  "images": {
+    "gpt_exfat": {
+      "fs_type": "EXFAT",
+      "partition_start_sector": 2048,
+      "sha256": "7697485f26557dfd98ddf18353b5002ea7f4aa4e4fa76df311112d90bf358558"
+    },
+    "mixed_mbr": {
+      "e01_segments": [
+        "mixed_mbr.E01"
+      ],
+      "files": {
+        "ext4": {
+          "/etc/app.conf": "f2da18ea6bf3bccf62a638345cc3c6d7879717ba172a0a14b46c455c28af99c6",
+          "deleted:/etc/doomed.log": null
+        },
+        "fat": {
+          "/docs/note.txt": "51c2b72129708d02cf6d7777a77c3cfd3e2cf5a6e60bfe5dc5095ef6bae355e5",
+          "/docs/photo.jpg": "a127784dc2ed7e0a4f36027b5ad05421bbf5b29ffcf4fb8b7c68d49eb897b612",
+          "carve:png": {
+            "length": 36903,
+            "offset": 42953216,
+            "sha256": "8a5629eef6894bb9113791756b101e22ee4a933a67c011afaab34b0210a8394a"
+          },
+          "deleted:/docs/gone.pdf": "8b91e354a0450839dd4459a56ad0386073735efce4dcdd8b4a2418d5f3b0b1fd"
+        },
+        "ntfs": {
+          "/Users/alice/Documents/report.txt": "4814398151b4e3f830e082f7b360efcc5be759499629315e9cd450f9d701fd14",
+          "ads:/Users/alice/Documents/report.txt:secret": "1607f971a669809f172d696976b797160cfbe71140502578ecd5b3712b2c5e40",
+          "carve:jpeg": {
+            "length": 9925,
+            "offset": 59744256,
+            "sha256": "dc0fed9a10ceedc61b986045ecef2e3c1e17214e27883e30a2ebf65f09ef085c"
+          },
+          "deleted:/Users/alice/Documents/removed.pdf": "058a1d76821535058d3191f0ffa8bb133d5b92f430f1e80c886b8ac2b3b8a8f0",
+          "hidden:/Users/alice/Documents/hidden.txt": "44299d5a7e80109ed114379506d435468e3855c2ec3f7b3a4ebef55113be9afb",
+          "stomped:/Users/alice/Documents/stomped.exe": {
+            "fn_created": "2025-06-01T12:00:00+00:00",
+            "si_created": "2019-01-01T00:00:00+00:00"
+          },
+          "volume_serial": "00C0FFEE12345678"
+        }
+      },
+      "gap_carve": {
+        "jpeg": {
+          "length": 8216,
+          "offset": 69210112,
+          "sha256": "edb8a0ee7f38a44c9bdf4092069ebf77524973ca1d6150f5960857b2804bbb74"
+        },
+        "truncated_png_offset": 69734400
+      },
+      "partitions": [
+        {
+          "fs_type": "FAT32",
+          "label": "FIXFAT",
+          "length_sectors": 81920,
+          "start_sector": 2048
+        },
+        {
+          "fs_type": "NTFS",
+          "label": "FIXNTFS",
+          "length_sectors": 32768,
+          "start_sector": 83968
+        },
+        {
+          "fs_type": "EXT4",
+          "length_sectors": 16384,
+          "start_sector": 116736
+        }
+      ],
+      "sha256": "3f41030621b2144cb96a6ba9f229aa786180293843debbb74053061a8e260968",
+      "size": 71303168
+    }
+  }
+}

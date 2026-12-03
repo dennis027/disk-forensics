@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dfengine"
+version = "0.1.0"
+description = "Read-only forensic processing engine (no Django dependency)"
+requires-python = ">=3.12"
+dependencies = [
+  "pytsk3==20260715",
+  "libewf-python==20260924",
+  "yara-python>=4.5",
+  "pefile>=2024.8.26",
+  "regipy>=5.1",
+  "python-evtx>=0.8",
+  "python-magic>=0.4.27",
+  "LnkParse3>=1.5",
+  "dissect.util>=3.20",
+  "exifread>=3.0",
+  "pypdf>=5.0",
+  "olefile>=0.47",
+  "Pillow>=11",
+]
+
+[tool.setuptools.packages.find]
+include = ["dfengine*"]
