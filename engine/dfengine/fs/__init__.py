@@ -169,6 +169,12 @@ class FileSystem:
                 entry = self._entry_from(f, parent_path, parent_addr, parent_orphan)
                 if entry is None:
                     continue
+                # NTFS MFT records 12-23 are reserved for system use and are pre-formatted but
+                # unused on most volumes. TSK lists them under $OrphanFiles as unallocated;
+                # they were never user files, so reporting them as "deleted" would be wrong.
+                if (self.is_ntfs and entry.orphan and entry.meta_addr is not None
+                        and 12 <= entry.meta_addr <= 23 and entry.size == 0):
+                    continue
                 count += 1
                 yield entry
                 if progress and count % 2000 == 0:

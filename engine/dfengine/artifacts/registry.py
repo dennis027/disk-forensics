@@ -92,6 +92,8 @@ def _current_control_set(hive) -> str:
 
 
 # ----------------------------------------------------------------------- SYSTEM
+_EMD_RE = re.compile(r"\}(?P<label>[^}]*)_(?P<serial>\d+)$")
+_EMD_FALLBACK_RE = re.compile(r"_(?P<label>[^_#}]*)_(?P<serial>\d+)$")
 _USBSTOR_RE = re.compile(r"Disk&Ven_(?P<vendor>[^&]*)&Prod_(?P<product>[^&]*)(?:&Rev_(?P<rev>.*))?", re.I)
 
 
@@ -269,7 +271,9 @@ def parse_software(path, ctx=None) -> ParseOutcome:
     # EMDMgmt (ReadyBoost) — records volume label + serial of attached volumes
     emd = _key(hive, "\\Microsoft\\Windows NT\\CurrentVersion\\EMDMgmt")
     for k in _subkeys(emd) if emd else []:
-        m = re.search(r"_(?P<label>[^_]*)_(?P<serial>\d+)$", k.name)
+        # Format: <device path>#{class-guid}<LABEL>_<serial as decimal>; the label may be empty
+        # and may itself contain underscores, so anchor on the closing brace.
+        m = _EMD_RE.search(k.name) or _EMD_FALLBACK_RE.search(k.name)
         if not m:
             continue
         serial_dec = int(m.group("serial"))

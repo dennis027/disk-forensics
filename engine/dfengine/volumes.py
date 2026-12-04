@@ -44,6 +44,7 @@ class VolumeRecord:
     is_meta: bool
     fs_type: str | None = None
     fs_label: str | None = None
+    fs_serial: str | None = None
     fs_block_size: int | None = None
     fs_block_count: int | None = None
     analysis_status: str = "OK"
@@ -92,9 +93,33 @@ def _fs_label(fs, img=None, offset: int = 0) -> str | None:
     return None
 
 
+def fs_serial(fs_type: str, img, offset: int) -> str | None:
+    """Volume serial as Windows displays it (XXXX-XXXX), read from the boot sector."""
+    if img is None:
+        return None
+    try:
+        boot = img.read(offset, 512)
+        if fs_type == "NTFS":
+            v = int.from_bytes(boot[0x48:0x50], "little")
+            return f"{v & 0xFFFFFFFF:08X}"[:4] + "-" + f"{v & 0xFFFFFFFF:08X}"[4:]
+        if fs_type == "FAT32":
+            v = int.from_bytes(boot[0x43:0x47], "little")
+        elif fs_type in ("FAT12", "FAT16"):
+            v = int.from_bytes(boot[0x27:0x2B], "little")
+        elif fs_type == "EXFAT":
+            v = int.from_bytes(boot[0x64:0x68], "little")
+        else:
+            return None
+        return f"{v:08X}"[:4] + "-" + f"{v:08X}"[4:]
+    except Exception:
+        return None
+
+
 def describe_fs(fs, img=None, offset: int = 0) -> dict:
+    name = fs_type_name(fs)
     return {
-        "fs_type": fs_type_name(fs),
+        "fs_type": name,
+        "fs_serial": fs_serial(name, img, offset),
         "fs_label": _fs_label(fs, img, offset),
         "fs_block_size": int(fs.info.block_size),
         "fs_block_count": int(fs.info.block_count),

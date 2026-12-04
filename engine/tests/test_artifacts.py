@@ -178,3 +178,19 @@ def test_chromium_history(tmp_path):
     assert dl.data["url"] == "http://203.0.113.45/dl/sync_helper.exe" and dl.primary_ts == T
     typed = next(r for r in out.records if r.artifact_type == "WEB_VISIT" and "sendfiles" in r.data["url"])
     assert typed.data["transition"] == "typed"
+
+
+def test_emdmgmt_label_with_underscores(tmp_path):
+    from dfengine.artifacts import registry
+
+    root = regf.Key("ROOT", T)
+    base = "Microsoft\\Windows NT\\CurrentVersion\\EMDMgmt\\"
+    root.key(base + "_??_USBSTOR#Disk&Ven_SanDisk&Prod_Cruzer_Blade&Rev_1.00#4C530001230417115234&0#"
+                    "{53f56307-b6bf-11d0-94f2-00a0c91efb8b}MY_STICK_1578773308")
+    p = tmp_path / "SOFTWARE"
+    p.write_bytes(regf.build_hive(root))
+    recs = [r for r in registry.parse_software(str(p)).records if r.artifact_type == "USB_VOLUME"]
+    assert len(recs) == 1
+    assert recs[0].data["volume_label"] == "MY_STICK"
+    assert recs[0].data["volume_serial"] == "5E1A-2B3C"
+    assert recs[0].data["usb_serial"] == "4C530001230417115234"

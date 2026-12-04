@@ -47,6 +47,9 @@ def test_partitions_match_manifest(volumes, manifest):
     labels = {v.fs_type: v.fs_label for v in with_fs}
     assert labels["NTFS"] == "FIXNTFS"
     assert labels["FAT32"] == "FIXFAT"
+    serials = {v.fs_type: v.fs_serial for v in with_fs}
+    assert serials["FAT32"] == "1A2B-3C4D"
+    assert serials["NTFS"] == "1234-5678"
     # unpartitioned tail reported as unallocated space
     assert any(not v.allocated and v.start_sector * 512 >= 65 * 1024 * 1024 for v in vols)
 
