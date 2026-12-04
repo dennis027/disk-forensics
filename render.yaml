@@ -18,7 +18,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerCommand: /app/render-start.sh
     healthCheckPath: /api/health/
-    autoDeploy: true
+    autoDeploy: false   # CI deploys through the Deploy Hook after tests and migrations pass
     # Frontend-only and docs-only commits don't rebuild the API (the image takes ~10 min).
     buildFilter:
       paths:

@@ -70,10 +70,24 @@ The workflow (`.github/workflows/pages.yml`) builds with `--configuration ghpage
 That build points at the Render API, uses token sign-in and the `/disk-forensics/`
 base path, and copies `index.html` to `404.html` so deep links work.
 
+### 4. CI: test, migrate, then deploy
+
+The `deploy-api` job in `.github/workflows/ci.yml` releases the API. On a push to `main`,
+once the engine and backend tests pass, it migrates the Neon database and then calls
+Render's Deploy Hook. A failing migration stops the release before Render deploys anything.
+Pushes that change only the frontend or docs skip it.
+
+1. Render: **disk-forensics → Settings → Deploy Hook**, copy the URL. Set **Auto-Deploy** to **Off**.
+2. GitHub: **Settings → Environments → New environment** `production`, then add two secrets:
+   - `NEON_DATABASE_URL`: the same connection string as Render's `DATABASE_URL`
+   - `RENDER_DEPLOY_HOOK_URL`: the Deploy Hook URL
+
+The start script still runs `migrate`; after CI has migrated, it has nothing to do.
+
 ## Day to day
 
-- **Deploys:** Render redeploys when `backend/`, `engine/`, `demo/evidence/`,
-  `deploy/` or `render.yaml` change on `main`. Pages redeploys when `frontend/` changes.
+- **Deploys:** CI migrates Neon and deploys to Render when `backend/`, `engine/`, `demo/`
+  or `deploy/` change on `main` and the tests pass. Pages redeploys when `frontend/` changes.
 - **First request after idle:** Render's free service sleeps after 15 minutes. The
   next request wakes it, which takes about a minute. While it's asleep, the sign-in
   page shows a network error. Wait, then try again.

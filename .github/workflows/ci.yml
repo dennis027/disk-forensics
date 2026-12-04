@@ -54,3 +54,60 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env && docker compose config -q && docker compose -f docker-compose.test.yml config -q
+
+  # Releases the API to Render once the tests pass: migrate Neon, then trigger a deploy.
+  # Needs two secrets in the "production" environment (Settings → Environments):
+  #   NEON_DATABASE_URL       the same connection string as Render's DATABASE_URL
+  #   RENDER_DEPLOY_HOOK_URL  Render → disk-forensics → Settings → Deploy Hook
+  # Turn Render's Auto-Deploy off, so untested commits are never deployed.
+  deploy-api:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [engine-and-backend, compose-config]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    concurrency: { group: deploy-api, cancel-in-progress: false }
+    env:
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Secrets present
+        run: |
+          missing=""
+          [ -n "$NEON_DATABASE_URL" ] || missing="$missing NEON_DATABASE_URL"
+          [ -n "$RENDER_DEPLOY_HOOK_URL" ] || missing="$missing RENDER_DEPLOY_HOOK_URL"
+          if [ -n "$missing" ]; then echo "::error::Missing secret(s) in the production environment:$missing"; exit 1; fi
+      - name: Did the API change?
+        id: changes
+        run: |
+          before="${{ github.event.before }}"
+          if ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+            echo "api=true" >> "$GITHUB_OUTPUT"; echo "No previous commit to compare with: deploying."; exit 0
+          fi
+          if git diff --name-only "$before" "${{ github.sha }}" | grep -qE '^(backend|engine|demo|deploy)/'; then
+            echo "api=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "api=false" >> "$GITHUB_OUTPUT"; echo "Only frontend or docs changed: no API release."
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: steps.changes.outputs.api == 'true'
+      - name: Backend image (from the test job's cache)
+        if: steps.changes.outputs.api == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          tags: dfir-backend:latest
+          load: true
+          cache-from: type=gha,scope=backend
+      - name: Migrate the Neon database
+        if: steps.changes.outputs.api == 'true'
+        run: |
+          docker run --rm -e DATABASE_URL="$NEON_DATABASE_URL" -e DJANGO_SECRET_KEY=ci-migrate-only \
+            dfir-backend:latest sh -c "python manage.py showmigrations --plan | grep -c '\[ \]' | xargs -I{} echo '{} migration(s) to apply'; python manage.py migrate --noinput"
+      - name: Trigger the Render deploy
+        if: steps.changes.outputs.api == 'true'
+        run: |
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" -o /dev/null -w "Render deploy hook: HTTP %{http_code}\n"
