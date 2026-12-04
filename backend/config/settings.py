@@ -22,6 +22,23 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", "insecure-test-key" if env_bool("DFIR_TEST
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "https://localhost:8443").split(",") if o.strip()]
 
+# ---------------------------------------------------------------- deployment mode
+# "session" (default): the SPA is served from the same origin (nginx) and uses an HttpOnly,
+#   SameSite=Strict session cookie with CSRF protection.
+# "token": the SPA is on another site (GitHub Pages). Browsers block third-party cookies, so the
+#   API issues an expiring bearer token at login instead. See docs/deploy-render.md.
+AUTH_MODE = env("DFIR_AUTH_MODE", "session")
+if AUTH_MODE not in ("session", "token"):
+    raise RuntimeError("DFIR_AUTH_MODE must be 'session' or 'token'")
+TOKEN_TTL_SECONDS = int(env("DFIR_TOKEN_TTL_SECONDS", str(8 * 3600)))
+# Origins allowed to call the API cross-site and to open the job WebSocket (comma-separated).
+CORS_ALLOWED_ORIGINS = [o.strip() for o in env("CORS_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
+CORS_ALLOW_CREDENTIALS = False
+# Single-container hosting (Render): run Celery tasks on a background thread inside the API
+# process instead of separate workers, with no Redis. Off for the Docker Compose stack.
+INPROCESS_TASKS = env_bool("DFIR_INPROCESS_TASKS", False)
+
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -29,6 +46,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.postgres",
     "rest_framework",
+    "rest_framework.authtoken",
+    "corsheaders",
     "django_filters",
     "drf_spectacular",
     "channels",
@@ -42,6 +61,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    *(["corsheaders.middleware.CorsMiddleware"] if CORS_ALLOWED_ORIGINS else []),
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -73,11 +93,28 @@ DATABASES = {
         "CONN_MAX_AGE": 60,
     }
 }
+# A single DATABASE_URL (e.g. Neon) overrides the POSTGRES_* variables.
+if env("DATABASE_URL"):
+    from urllib.parse import parse_qsl, unquote, urlparse
+
+    _u = urlparse(env("DATABASE_URL"))
+    DATABASES["default"].update({
+        "NAME": unquote(_u.path.lstrip("/")), "USER": unquote(_u.username or ""), "PASSWORD": unquote(_u.password or ""),
+        "HOST": _u.hostname or "", "PORT": str(_u.port or 5432),
+        # Serverless Postgres suspends idle computes: check pooled connections before reuse.
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {k: v for k, v in parse_qsl(_u.query) if k in ("sslmode", "channel_binding", "options")},
+    })
+    # Neon's pooler (-pooler host) runs PgBouncer in transaction mode, which cannot hold
+    # server-side cursors open; the pipeline streams large querysets with .iterator().
+    if "-pooler" in DATABASES["default"]["HOST"]:
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 REDIS_URL = env("REDIS_URL", "redis://redis:6379/0")
 CHANNEL_LAYERS = {"default": {"BACKEND": "channels_redis.core.RedisChannelLayer",
                               "CONFIG": {"hosts": [env("CHANNELS_REDIS_URL", "redis://redis:6379/1")]}}}
-if env_bool("DFIR_TESTING"):
+if env_bool("DFIR_TESTING") or INPROCESS_TASKS:
+    # One process: the in-memory layer reaches every WebSocket the process serves.
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 
 CELERY_BROKER_URL = REDIS_URL
@@ -138,7 +175,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": (["apps.accounts.tokens.ExpiringTokenAuthentication"] if AUTH_MODE == "token"
+                                       else ["rest_framework.authentication.SessionAuthentication"]),
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend",
                                 "rest_framework.filters.OrderingFilter", "rest_framework.filters.SearchFilter"],
@@ -148,6 +186,9 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.UserRateThrottle", "rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"user": "2000/min", "anon": "30/min", "login": "10/min"},
     "EXCEPTION_HANDLER": "apps.common.errors.exception_handler",
+    # Views such as timeline/export read ?format= themselves (csv/json). Left on, DRF treats it
+    # as a renderer override and answers 404 for "csv".
+    "URL_FORMAT_OVERRIDE": None,
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "DFIR Evidence Platform API",

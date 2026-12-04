@@ -29,6 +29,10 @@ COPY --from=build /usr/local/bin /usr/local/bin
 COPY backend /app/backend
 COPY engine/tests /app/engine-tests
 COPY engine/tests/fixtures /app/fixtures
+# Synthetic demo evidence, for hosts without a bind mount (Render). Compose mounts ./demo over it.
+COPY demo/scenario.json /app/demo/scenario.json
+COPY demo/evidence /app/demo/evidence
+COPY deploy/render-start.sh /app/render-start.sh
 WORKDIR /app/backend
 USER 10001:10001
 # PID 1 / signal handling: compose runs every service with `init: true` (Docker's tini).

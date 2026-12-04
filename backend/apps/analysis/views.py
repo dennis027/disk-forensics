@@ -513,15 +513,18 @@ class HealthView(APIView):
             checks["database"] = "ok"
         except Exception as exc:
             checks["database"] = f"error: {exc}"
-        try:
-            import redis
+        if settings.INPROCESS_TASKS:
+            checks["redis"] = "not used (in-process tasks)"
+        else:
+            try:
+                import redis
 
-            redis.Redis.from_url(settings.REDIS_URL, socket_timeout=2).ping()
-            checks["redis"] = "ok"
-        except Exception as exc:
-            checks["redis"] = f"error: {exc}"
+                redis.Redis.from_url(settings.REDIS_URL, socket_timeout=2).ping()
+                checks["redis"] = "ok"
+            except Exception as exc:
+                checks["redis"] = f"error: {exc}"
         checks["evidence_store_writable_by_api"] = _writable(settings.EVIDENCE_ROOT)
-        ok = checks["database"] == "ok" and checks["redis"] == "ok"
+        ok = checks["database"] == "ok" and (settings.INPROCESS_TASKS or checks["redis"] == "ok")
         body = {"status": "ok" if ok else "degraded"}
         # Details (versions, error text) only for signed-in users; anonymous probes get the status alone.
         if getattr(request, "user", None) is not None and request.user.is_authenticated:

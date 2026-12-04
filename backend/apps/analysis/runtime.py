@@ -1,11 +1,13 @@
 """Processing-job lifecycle: real progress from worker state, pushed to clients."""
 
+import asyncio
 import logging
 import time
 import traceback
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
+from django.conf import settings
 from django.utils import timezone
 
 from .models import JobStatus, ProcessingJob
@@ -23,11 +25,27 @@ def job_payload(job: ProcessingJob) -> dict:
     }
 
 
+_server_loop: asyncio.AbstractEventLoop | None = None
+
+
+def remember_event_loop():
+    """Called from a WebSocket consumer: the event loop that serves the sockets."""
+    global _server_loop
+    _server_loop = asyncio.get_running_loop()
+
+
 def publish(job: ProcessingJob):
     try:
         layer = get_channel_layer()
-        if layer is not None:
-            async_to_sync(layer.group_send)(f"case_{job.case_id}", {"type": "job.update", "job": job_payload(job)})
+        if layer is None:
+            return
+        message = (f"case_{job.case_id}", {"type": "job.update", "job": job_payload(job)})
+        if settings.INPROCESS_TASKS and _server_loop is not None and _server_loop.is_running():
+            # In-process tasks run on a worker thread. The in-memory channel layer's queues belong
+            # to the server's event loop, so the message must be delivered on that loop.
+            asyncio.run_coroutine_threadsafe(layer.group_send(*message), _server_loop)
+        else:
+            async_to_sync(layer.group_send)(*message)
     except Exception:  # realtime is best-effort; state is always in the DB
         log.debug("publish failed", exc_info=True)
 

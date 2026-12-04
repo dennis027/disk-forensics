@@ -14,7 +14,11 @@ class CaseJobsConsumer(AsyncJsonWebsocketConsumer):
             return
         self.group = f"case_{case_id}"
         await self.channel_layer.group_add(self.group, self.channel_name)
-        await self.accept()
+        from apps.analysis.runtime import remember_event_loop
+
+        remember_event_loop()
+        # Token mode: the browser offered ["dfir-token", <token>] and needs one of them echoed back.
+        await self.accept(subprotocol="dfir-token" if "dfir-token" in (self.scope.get("subprotocols") or []) else None)
 
     @database_sync_to_async
     def _can_view(self, user, case_id):
