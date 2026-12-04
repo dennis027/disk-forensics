@@ -22,12 +22,12 @@ def cases_for(user):
 
 
 def get_case_or_404(user, case_id) -> Case:
+    from django.core.exceptions import ValidationError
+
     try:
         return cases_for(user).get(pk=case_id)
-    except (Case.DoesNotExist, ValueError, Exception) as exc:
-        if isinstance(exc, (Case.DoesNotExist, ValueError)) or exc.__class__.__name__ == "ValidationError":
-            raise Http404("Case not found")
-        raise
+    except (Case.DoesNotExist, ValueError, ValidationError):
+        raise Http404("Case not found")
 
 
 def case_role(user, case):

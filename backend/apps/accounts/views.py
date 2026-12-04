@@ -69,7 +69,9 @@ class UserViewSet(viewsets.ModelViewSet):
     filterset_fields = ["role", "is_active"]
 
     def get_permissions(self):
-        if self.action in ("list", "retrieve", "directory"):
+        # Full account records (email, badge, last login) are for administrators; everyone
+        # else gets the minimal `directory` needed to add people to a case.
+        if self.action == "directory":
             return [permissions.IsAuthenticated()]
         return [IsPlatformAdmin()]
 

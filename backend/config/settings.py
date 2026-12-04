@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "rest_framework",
     "django_filters",
     "drf_spectacular",
@@ -92,6 +93,7 @@ CELERY_TASK_ROUTES = {
     "apps.evidence.tasks.*": {"queue": "forensic"},
     "apps.analysis.tasks.*": {"queue": "forensic"},
     "apps.analysis.enrich.*": {"queue": "enrich"},
+    "apps.reporting.tasks.cleanup_scratch": {"queue": "forensic"},
     "apps.reporting.tasks.*": {"queue": "default"},
     "apps.audit.tasks.*": {"queue": "default"},
 }

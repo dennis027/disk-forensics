@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ case.case_number }} — Forensic Examination Report</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm 20mm 18mm;
+    @top-left { content: "{{ case.case_number }} · {{ case.classification }}"; font: 8pt 'DejaVu Sans'; color: #555; }
+    @top-right { content: "{% if any_synthetic %}SYNTHETIC EVIDENCE — DEMONSTRATION{% else %}Forensic Examination Report{% endif %}"; font: bold 8pt 'DejaVu Sans'; color: {% if any_synthetic %}#b45309{% else %}#555{% endif %}; }
+    @bottom-center { content: "Page " counter(page) " of " counter(pages); font: 8pt 'DejaVu Sans'; color: #555; } }
+  body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.2pt; color: #111827; line-height: 1.45; }
+  h1 { font-size: 22pt; margin: 0 0 4mm; color: #0f172a; }
+  h2 { font-size: 13pt; border-bottom: 2px solid #0f766e; padding-bottom: 1.5mm; margin-top: 9mm; color: #0f172a; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 5mm 0 2mm; color: #134e4a; page-break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8pt; }
+  th { background: #f1f5f9; text-align: left; padding: 1.6mm; border-bottom: 1px solid #cbd5e1; }
+  td { padding: 1.4mm 1.6mm; border-bottom: 1px solid #e2e8f0; vertical-align: top; word-break: break-word; }
+  tr { page-break-inside: avoid; }
+  .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; word-break: break-all; }
+  .muted { color: #64748b; }
+  .cover { page-break-after: always; padding-top: 30mm; }
+  .banner { background: #fef3c7; border: 1.5px solid #d97706; color: #78350f; padding: 3mm 4mm; margin: 6mm 0; font-weight: bold; }
+  .kv td:first-child { width: 38mm; color: #475569; font-weight: bold; }
+  .pill { display: inline-block; padding: 0.4mm 2mm; border-radius: 2mm; font-size: 7.4pt; font-weight: bold; }
+  .ok { background: #dcfce7; color: #166534; } .bad { background: #fee2e2; color: #991b1b; } .warn { background: #fef3c7; color: #92400e; }
+  .nature { border-left: 4px solid #0f766e; padding: 1mm 0 1mm 3mm; margin: 3mm 0; page-break-inside: avoid; }
+  .nature.AUTOMATED_DETECTION { border-color: #7c3aed; } .nature.ANALYST_INTERPRETATION { border-color: #d97706; }
+  .legend { font-size: 8pt; background: #f8fafc; border: 1px solid #e2e8f0; padding: 2mm 3mm; }
+  .sev-HIGH, .sev-CRITICAL { color: #b91c1c; font-weight: bold; } .sev-MEDIUM { color: #b45309; font-weight: bold; }
+  ul { margin: 1mm 0 2mm 4mm; padding-left: 3mm; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="muted">FORENSIC EXAMINATION REPORT</div>
+  <h1>{{ case.title }}</h1>
+  <table class="kv">
+    <tr><td>Case number</td><td>{{ case.case_number }}</td></tr>
+    <tr><td>Classification</td><td>{{ case.classification }}</td></tr>
+    <tr><td>Case type</td><td>{{ case.case_type|default:"—" }}</td></tr>
+    <tr><td>Lead investigator</td><td>{{ case.lead }}{% if case.lead.badge_number %} ({{ case.lead.badge_number }}){% endif %}</td></tr>
+    <tr><td>Report prepared by</td><td>{{ generated_by }}{% if generated_by.organization %}, {{ generated_by.organization }}{% endif %}</td></tr>
+    <tr><td>Generated (UTC)</td><td>{{ generated_at|date:"Y-m-d H:i:s" }}</td></tr>
+    <tr><td>Case status</td><td>{{ case.get_status_display }}</td></tr>
+    <tr><td>Audit chain</td><td>{% if audit.valid %}<span class="pill ok">VERIFIED</span> {{ audit.checked }} entries · head <span class="mono">{{ audit.head_hash }}</span>{% else %}<span class="pill bad">BROKEN at #{{ audit.broken_at_seq }}</span>{% endif %}</td></tr>
+  </table>
+  {% if any_synthetic %}
+  <div class="banner">This report concerns SYNTHETIC evidence generated for demonstration and training. All people, organisations,
+  devices and events are fictional. Processing of the evidence was real.</div>
+  {% endif %}
+  <div class="legend"><b>How to read this report.</b> Every finding is labelled by nature:
+    <b>Observed fact</b> (directly recorded in the evidence, with its source location),
+    <b>Automated detection</b> (produced by a documented heuristic or rule; not a conclusion), and
+    <b>Analyst interpretation</b> (the examiner's reasoning, which may be disputed). Timestamps are UTC unless stated.
+    Report integrity: the SHA-256 of this file is recorded in the platform at generation time.</div>
+</section>
+
+<h2>1. Case information</h2>
+<p>{{ case.description|linebreaksbr }}</p>
+<h3>Investigators</h3>
+<table><tr><th>Name</th><th>Case role</th><th>Platform role</th><th>Identifier</th></tr>
+{% for m in case.memberships.all %}<tr><td>{{ m.user }}</td><td>{{ m.get_case_role_display }}</td><td>{{ m.user.get_role_display }}</td><td>{{ m.user.badge_number|default:"—" }}</td></tr>{% endfor %}
+</table>
+
+<h2>2. Summary</h2>
+<table class="kv">
+  <tr><td>Evidence items</td><td>{{ evidence_rows|length }}</td></tr>
+  <tr><td>Files examined</td><td>{{ file_stats.files }} ({{ file_stats.deleted }} deleted)</td></tr>
+  <tr><td>Recovered items</td><td>{{ recovered|length }}{% for k, v in recovered_counts.items %} · {{ k }}: {{ v }}{% endfor %}</td></tr>
+  <tr><td>Timestamp anomalies</td><td>{{ file_stats.anomalies }}</td></tr>
+  <tr><td>Extension mismatches</td><td>{{ file_stats.mismatch }}</td></tr>
+  <tr><td>Findings in report</td><td>{{ finding_count }}</td></tr>
+</table>
+{% if conclusions %}<h3>Conclusions (analyst)</h3><p>{{ conclusions|linebreaksbr }}</p>{% endif %}
+
+<h2>3. Evidence inventory, acquisition &amp; integrity</h2>
+{% for row in evidence_rows %}{% with ev=row.ev %}
+<h3>{{ ev.evidence_number }} — {{ ev.label }}{% if ev.is_synthetic %} <span class="pill warn">SYNTHETIC</span>{% endif %}</h3>
+<table class="kv">
+  <tr><td>Type / format</td><td>{{ ev.get_kind_display }} · {{ ev.fmt }} · {{ ev.segments.count }} segment(s)</td></tr>
+  <tr><td>Media size</td><td>{{ ev.media_size }} bytes (sector {{ ev.sector_size }})</td></tr>
+  <tr><td>Source device</td><td>{{ ev.source_make }} {{ ev.source_model }} {% if ev.source_serial %}S/N {{ ev.source_serial }}{% endif %}</td></tr>
+  <tr><td>Acquired</td><td>{{ ev.acquired_at|date:"Y-m-d H:i:s"|default:"—" }} by {{ ev.acquired_by|default:"—" }} using {{ ev.acquisition_tool|default:"—" }}</td></tr>
+  <tr><td>Method</td><td>{{ ev.acquisition_method|default:"—" }}</td></tr>
+  <tr><td>Integrity status</td><td><span class="pill {% if ev.integrity_status == 'VERIFIED' %}ok{% elif ev.integrity_status == 'MISMATCH' %}bad{% else %}warn{% endif %}">{{ ev.get_integrity_status_display }}</span></td></tr>
+</table>
+<table><tr><th>Phase</th><th>Scope</th><th>Hashes</th><th>Compared to</th><th>Result</th><th>When (UTC)</th></tr>
+{% for h in row.hashes %}<tr><td>{{ h.get_phase_display }}</td><td>{{ h.get_scope_display }}</td>
+<td class="mono">MD5 {{ h.md5 }}<br>SHA1 {{ h.sha1 }}<br>SHA256 {{ h.sha256 }}</td><td>{{ h.reference|default:"—" }}</td>
+<td>{% if h.matches_reference is None %}baseline{% elif h.matches_reference %}<span class="pill ok">MATCH</span>{% else %}<span class="pill bad">MISMATCH</span>{% endif %}</td>
+<td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td></tr>{% endfor %}
+</table>
+<p class="muted">Container hashes cover the image files as stored; media hashes cover the decoded disk content and are comparable with the acquisition hash.</p>
+<b>Chain of custody</b> {% if row.custody_chain.valid %}<span class="pill ok">chain intact</span>{% else %}<span class="pill bad">chain broken</span>{% endif %}
+<table><tr><th>#</th><th>When (UTC)</th><th>Action</th><th>From → To</th><th>Purpose / notes</th><th>Recorded by</th></tr>
+{% for c in row.custody %}<tr><td>{{ c.seq }}</td><td>{{ c.occurred_at|date:"Y-m-d H:i:s" }}</td><td>{{ c.get_action_display }}</td>
+<td>{{ c.from_party|default:"—" }} → {{ c.to_party|default:"—" }}</td><td>{{ c.purpose }} {{ c.notes }}</td><td>{{ c.recorded_by|default:"system" }}</td></tr>{% endfor %}
+</table>
+{% endwith %}{% endfor %}
+
+<h2>4. Disk, partition and file-system examination</h2>
+{% for row in evidence_rows %}
+<h3>{{ row.ev.evidence_number }}</h3>
+<table><tr><th>#</th><th>Start sector</th><th>Length</th><th>Description</th><th>File system</th><th>Label / serial</th><th>Entries (deleted)</th><th>Unallocated</th><th>Status</th></tr>
+{% for v in row.volumes %}<tr><td>{{ v.index }}</td><td>{{ v.start_sector }}</td><td>{{ v.length_sectors }}</td><td>{{ v.description }}</td>
+<td>{{ v.fs_type|default:"—" }}</td><td>{{ v.fs_label|default:"" }} {{ v.fs_serial }}</td><td>{{ v.entry_count|default:"—" }}{% if v.deleted_count %} ({{ v.deleted_count }}){% endif %}</td>
+<td>{% if v.unallocated_bytes %}{{ v.unallocated_bytes }} B ({{ v.unallocated_method }}){% else %}—{% endif %}</td><td>{{ v.analysis_status }}{% if v.status_reason %}<br><span class="muted">{{ v.status_reason }}</span>{% endif %}</td></tr>{% endfor %}
+</table>
+{% endfor %}
+
+<h2>5. Findings</h2>
+{% for nature, label, items in findings_by_nature %}
+<h3>{{ label }}s ({{ items|length }})</h3>
+{% for f in items %}
+<div class="nature {{ nature }}">
+  <b>{{ f.title }}</b> <span class="sev-{{ f.severity }}">[{{ f.get_severity_display }}]</span>
+  <span class="muted">— {{ f.author }}{% if f.status == 'REVIEWED' %}, reviewed by {{ f.reviewer }}{% else %}, not yet peer-reviewed{% endif %}</span>
+  <p>{{ f.narrative|linebreaksbr }}</p>
+  {% if f.ref_list %}<b>Sources</b><ul>{% for r in f.ref_list %}
+    <li>{{ r.evidence }} · {{ r.type }} · {{ r.label }}{% if r.note %} — <i>{{ r.note }}</i>{% endif %}<br>
+    <span class="mono">{% for k, v in r.locator.items %}{% if v is not None %}{{ k }}={{ v }}  {% endif %}{% endfor %}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">No evidence references (interpretation only).</p>{% endif %}
+</div>
+{% empty %}<p class="muted">None recorded.</p>{% endfor %}
+{% endfor %}
+
+<h2>6. Recovered files</h2>
+<table><tr><th>Name / original path</th><th>Method</th><th>Offset</th><th>Size</th><th>Type</th><th>Validation</th><th>Confidence</th><th>SHA-256</th></tr>
+{% for r in recovered %}<tr><td>{{ r.original_path|default:r.name }}</td><td>{{ r.get_method_display }}</td><td class="mono">{{ r.image_offset|default:"—" }}</td>
+<td>{{ r.length }}</td><td>{{ r.file_type }}</td><td>{{ r.validation }}</td><td>{{ r.confidence }}{% if r.reasons %}<br><span class="muted">{{ r.reasons|join:"; " }}</span>{% endif %}</td>
+<td class="mono">{{ r.sha256 }}</td></tr>{% empty %}<tr><td colspan="8" class="muted">No files recovered.</td></tr>{% endfor %}
+</table>
+
+<h2>7. Extracted artifacts</h2>
+<table><tr><th>Artifact type</th><th>Count</th></tr>{% for t, n in artifact_counts %}<tr><td>{{ t }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+<h3>Parsing status</h3>
+<table><tr><th>Source</th><th>Parser</th><th>Status</th><th>Records</th><th>Messages</th></tr>
+{% for s in artifact_sources %}<tr><td class="mono">{{ s.path }}{% if s.deleted_source %} (deleted){% endif %}</td><td>{{ s.parser }} {{ s.parser_version }}</td><td>{{ s.status }}</td><td>{{ s.record_count }}</td><td>{{ s.messages|join:"; "|truncatechars:200 }}</td></tr>{% endfor %}
+</table>
+{% for t, items in key_artifacts %}
+<h3>{{ t }}</h3>
+<table><tr><th style="width:30mm">Time (UTC)</th><th>Summary</th><th>Source</th></tr>
+{% for a in items %}<tr><td>{{ a.primary_ts|date:"Y-m-d H:i:s"|default:"—" }}</td><td>{{ a.summary }}</td><td class="mono">{{ a.locator.path }}</td></tr>{% endfor %}
+</table>
+{% endfor %}
+
+<h2>8. Suspicious files (automated static analysis)</h2>
+<p class="muted">Scores are heuristic. Verdict column shows the analyst's review, if any.</p>
+<table><tr><th>Path</th><th>Score</th><th>Assessment</th><th>Indicators</th><th>Analyst verdict</th><th>SHA-256</th></tr>
+{% for s in suspicious %}<tr><td class="mono">{{ s.path }}</td><td>{{ s.score }}</td><td>{{ s.assessment }}</td>
+<td>{% for c in s.result.checks %}{% if c.severity != 'info' %}• {{ c.title }} ({{ c.severity }})<br>{% endif %}{% endfor %}</td>
+<td>{{ s.get_analyst_verdict_display }}{% if s.verdict_note %}<br><span class="muted">{{ s.verdict_note }}</span>{% endif %}</td><td class="mono">{{ s.sha256 }}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No files with indicators.</td></tr>{% endfor %}
+</table>
+
+<h2>9. Timeline of significant events</h2>
+<p class="muted">Artifact-derived and anomalous events (routine file-system MACB events omitted; full timeline exportable from the platform).</p>
+<table><tr><th style="width:30mm">Time (UTC)</th><th>Category</th><th>Event</th><th>Source</th><th>Conf.</th></tr>
+{% for e in timeline %}<tr><td>{{ e.ts|date:"Y-m-d H:i:s" }}</td><td>{{ e.category }}</td><td>{{ e.description }}{% if e.caveats %}<br><span class="muted">{{ e.caveats|join:"; " }}</span>{% endif %}</td>
+<td>{{ e.evidence.evidence_number }} · {{ e.ts_kind }}</td><td>{{ e.confidence }}</td></tr>{% endfor %}
+</table>
+
+{% if notes %}<h2>10. Analyst observations</h2>
+{% for n in notes %}<p><b>{{ n.author }}</b> <span class="muted">{{ n.created_at|date:"Y-m-d H:i" }}</span><br>{{ n.body|linebreaksbr }}</p>{% endfor %}{% endif %}
+
+<h2>11. Methodology</h2>
+<p>{% if methodology %}{{ methodology|linebreaksbr }}{% else %}
+Evidence was ingested into a content-addressed, read-only evidence store. MD5, SHA-1 and SHA-256 hashes of the container and
+of the decoded media stream were computed at ingest and compared with acquisition hashes where available, and recomputed before
+and after automated analysis. Partition tables and file systems were examined with The Sleuth Kit (pytsk3); EWF containers were
+read with libewf. Deleted entries were identified from file-system metadata and their recoverability graded against the
+allocation bitmap / FAT. Unallocated space was carved with structure-aware carvers, and every carved file was validated. Operating-system
+and application artifacts were parsed from extracted copies in isolated scratch storage. Suspicious files were examined statically
+(signatures, PE structure, strings, IOCs, YARA); nothing was executed. Events were normalised to UTC, retaining original values.
+{% endif %}</p>
+
+<h2>12. Tools and versions</h2>
+<table>{% for k, v in tool_versions.items %}<tr><td style="width:40mm">{{ k }}</td><td class="mono">{{ v }}</td></tr>{% endfor %}</table>
+
+<h2>13. Limitations</h2>
+<ul>{% for l in limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+{% if warnings %}<h3>Processing warnings</h3><ul>{% for w in warnings %}<li class="mono">{{ w }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>14. Declaration</h2>
+<p>This report was generated from data recorded in the platform at {{ generated_at|date:"Y-m-d H:i:s" }} UTC. All actions that
+produced the data are recorded in the hash-chained audit log (head <span class="mono">{{ audit.head_hash }}</span>).</p>
+</body>
+</html>
