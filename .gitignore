@@ -9,3 +9,9 @@ frontend/.angular/
 engine/tests/fixtures/build/
 demo/build/
 *.egg-info/
+
+# Local TLS keys and evidence images never go into the repository
+certs/*
+!certs/.gitkeep
+import/*
+!import/.gitkeep
