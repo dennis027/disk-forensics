@@ -83,7 +83,7 @@ def build_context(case, options: dict, user) -> dict:
         "evidence_rows": ev_rows, "any_synthetic": any_synthetic,
         "findings_by_nature": [(n, FindingNature(n).label, by_nature.get(n, [])) for n in NATURE_ORDER],
         "finding_count": len(findings),
-        "recovered": recovered, "recovered_counts": Counter(r.method for r in recovered),
+        "recovered": recovered, "recovered_counts": sorted(Counter(r.method for r in recovered).items()),
         "suspicious": suspicious, "artifact_counts": sorted(art_counts.items()), "artifact_sources": sources,
         "key_artifacts": [(t, key_artifacts[t]) for t in key_types if key_artifacts[t]],
         "timeline": timeline, "tool_versions": tool_versions, "warnings": warnings, "limitations": limitations,

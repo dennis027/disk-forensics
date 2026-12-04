@@ -37,6 +37,8 @@ class CaseCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Case
         fields = ["id", "case_number", "title", "description", "classification", "case_type", "lead", "source_timezone"]
+        # Optional: the view makes the creating user the lead when none is given.
+        extra_kwargs = {"lead": {"required": False}}
 
     def validate_source_timezone(self, v):
         from zoneinfo import available_timezones

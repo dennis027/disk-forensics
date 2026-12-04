@@ -67,7 +67,7 @@
 <table class="kv">
   <tr><td>Evidence items</td><td>{{ evidence_rows|length }}</td></tr>
   <tr><td>Files examined</td><td>{{ file_stats.files }} ({{ file_stats.deleted }} deleted)</td></tr>
-  <tr><td>Recovered items</td><td>{{ recovered|length }}{% for k, v in recovered_counts.items %} · {{ k }}: {{ v }}{% endfor %}</td></tr>
+  <tr><td>Recovered items</td><td>{{ recovered|length }}{% for k, v in recovered_counts %} · {{ k }}: {{ v }}{% endfor %}</td></tr>
   <tr><td>Timestamp anomalies</td><td>{{ file_stats.anomalies }}</td></tr>
   <tr><td>Extension mismatches</td><td>{{ file_stats.mismatch }}</td></tr>
   <tr><td>Findings in report</td><td>{{ finding_count }}</td></tr>

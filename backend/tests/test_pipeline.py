@@ -5,6 +5,7 @@ written by the image builder that planted the data — not against our own outpu
 """
 
 import base64
+import os
 
 import pytest
 
@@ -40,7 +41,7 @@ def test_ingest_hashes_and_integrity(analysed, manifest):
     assert media.filter(matches_reference=True).exists()
     # evidence files in the store are read-only
     for p in ev.segment_paths():
-        assert oct(p.stat().st_mode & 0o777) == "0o444"
+        assert oct(os.stat(p).st_mode & 0o777) == "0o444"
 
 
 def test_volumes_and_filesystems(analysed, manifest):

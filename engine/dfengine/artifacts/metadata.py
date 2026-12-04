@@ -111,8 +111,9 @@ def parse_pdf(data: bytes, ctx=None) -> ParseOutcome:
            "creator_tool": fields.get("Creator"), "producer": fields.get("Producer"),
            "created": iso(created), "modified": iso(modified)}
     name = _ctx(ctx).get("name", "document.pdf")
-    hints = [TimelineHint(t, k, "FILE", f"PDF {name}: {k.lower()} (embedded metadata)") for k, t in
-             (("Document Created", created), ("Document Modified", modified)) if t]
+    hints = [TimelineHint(t, k, "FILE", f"PDF {name}: {k.lower()} (embedded metadata)", raw or "", "PDF_DATE") for k, t, raw in
+             (("Document Created", created, fields.get("CreationDate")), ("Document Modified", modified, fields.get("ModDate")))
+             if t]
     out.records.append(ArtifactRecord("DOCUMENT_METADATA", f"{name}: author {rec['author'] or '?'}, {pages} page(s)", rec,
                                       primary_ts=created, timeline=hints))
     return out
@@ -149,8 +150,9 @@ def parse_ooxml(data: bytes, ctx=None) -> ParseOutcome:
         return out
     name = _ctx(ctx).get("name", "document")
     created, modified = parse_iso(rec.get("created")), parse_iso(rec.get("modified"))
-    hints = [TimelineHint(t, k, "FILE", f"{name}: {k.lower()} (embedded metadata, by {who or '?'})") for k, t, who in
-             (("Document Created", created, rec.get("creator")), ("Document Modified", modified, rec.get("last_modified_by"))) if t]
+    hints = [TimelineHint(t, k, "FILE", f"{name}: {k.lower()} (embedded metadata, by {who or '?'})", raw or "", "ISO8601")
+             for k, t, who, raw in (("Document Created", created, rec.get("creator"), rec.get("created")),
+                                    ("Document Modified", modified, rec.get("last_modified_by"), rec.get("modified"))) if t]
     out.records.append(ArtifactRecord(
         "DOCUMENT_METADATA", f"{name}: created by {rec.get('creator') or '?'}, last modified by {rec.get('last_modified_by') or '?'}",
         rec, primary_ts=modified or created, timeline=hints))

@@ -43,6 +43,8 @@ class EvidenceSerializer(serializers.ModelSerializer):
                   "latest_media_sha256"]
         read_only_fields = ["fmt", "original_filename", "container_size", "media_size", "sector_size", "container_metadata",
                             "integrity_status", "analysis_status", "created_at", "is_synthetic"]
+        # Optional: the view assigns <case number>-E<nnn> when none is given.
+        extra_kwargs = {"evidence_number": {"required": False}}
 
     def get_latest_media_sha256(self, ev):
         h = ev.hashes.filter(scope="MEDIA").order_by("-created_at").first()

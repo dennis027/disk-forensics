@@ -32,6 +32,8 @@ def test_tampering_with_triggers_disabled_is_detected(users):
         record(users["ANALYST"], "test.event", details={"i": i})
     victim = AuditEntry.objects.order_by("seq")[1]
     with connection.cursor() as cur:
+        # Run the deferred FK checks from the inserts above: ALTER TABLE refuses while they are pending.
+        cur.execute("SET CONSTRAINTS ALL IMMEDIATE")
         cur.execute("ALTER TABLE audit_auditentry DISABLE TRIGGER audit_append_only")
         cur.execute("UPDATE audit_auditentry SET details = '{\"i\": 99}' WHERE seq = %s", [victim.seq])
         cur.execute("ALTER TABLE audit_auditentry ENABLE TRIGGER audit_append_only")

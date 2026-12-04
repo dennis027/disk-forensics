@@ -213,6 +213,8 @@ class FileSystem:
         name = _decode(name_info.name)
         path = f"{parent_path}/{name}"
         name_alloc = bool(int(name_info.flags) & int(pytsk3.TSK_FS_NAME_FLAG_ALLOC))
+        if meta is None and not name_alloc and self.is_ntfs:
+            f, meta = self._freed_record(f, name_info)
         meta_alloc = bool(meta is not None and int(meta.flags) & int(pytsk3.TSK_FS_META_FLAG_ALLOC))
         etype = "UNKNOWN"
         if meta is not None:
@@ -236,6 +238,29 @@ class FileSystem:
         if meta is not None:
             self._fill_meta(f, e)
         return e
+
+    def _freed_record(self, f, name_info):
+        """Re-attach a deleted NTFS name to its MFT record.
+
+        Deleting a file frees its MFT record and increments the record's sequence number, so
+        the stale index entry (sequence N) no longer matches the record (N + 1) and TSK leaves
+        the name without metadata. If the record is unallocated and exactly one sequence ahead,
+        it is the record this name was deleted from: nothing reused it since. Anything else
+        (allocated, or further ahead) belongs to another file and is not attached.
+        """
+        addr, seq = name_info.meta_addr, int(getattr(name_info, "meta_seq", 0) or 0)
+        if addr is None or not seq:
+            return f, None
+        try:
+            rec = self.fs.open_meta(inode=int(addr))
+        except Exception:
+            return f, None
+        meta = rec.info.meta
+        if meta is None or int(meta.flags) & int(pytsk3.TSK_FS_META_FLAG_ALLOC):
+            return f, None
+        if (int(meta.seq) - seq) & 0xFFFF != 1:
+            return f, None
+        return rec, meta
 
     def _fill_meta(self, f, e: Entry) -> None:
         meta = f.info.meta
