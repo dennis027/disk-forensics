@@ -5,7 +5,7 @@ This is the hosted demo setup: free tiers only, three providers.
 | Part | Where | Free-tier limits that matter |
 |---|---|---|
 | Frontend (Angular) | **GitHub Pages**, `https://dennis027.github.io/disk-forensics/` | Static files only, no server headers |
-| API, analysis, WebSocket | **Render** web service, `https://dfir-evidence-api.onrender.com` | 512 MB RAM, sleeps after 15 min idle, no persistent disk |
+| API, analysis, WebSocket | **Render** web service, `https://disk-forensics.onrender.com` | 512 MB RAM, sleeps after 15 min idle, no persistent disk |
 | Database | **Neon** Postgres | 0.5 GB storage, compute suspends when idle |
 
 For real casework, use the Docker Compose stack described in the [README](../README.md).
@@ -50,7 +50,7 @@ role is allowed to do both.
 2. When asked for `DATABASE_URL`, paste the Neon connection string. Paste it only
    there: never commit it to the repository.
 3. Apply. The first build compiles The Sleuth Kit and libewf, which takes about 10–15 minutes.
-4. Get your admin password: **dfir-evidence-api → Environment → `DFIR_ADMIN_PASSWORD`**.
+4. Get your admin password: **disk-forensics → Environment → `DFIR_ADMIN_PASSWORD`**.
    The username is `admin`.
 
 When it starts for the first time, the service runs migrations, creates the admin
@@ -77,7 +77,7 @@ base path, and copies `index.html` to `404.html` so deep links work.
 - **First request after idle:** Render's free service sleeps after 15 minutes. The
   next request wakes it, which takes about a minute. While it's asleep, the sign-in
   page shows a network error. Wait, then try again.
-- **Logs:** the Render dashboard, under **dfir-evidence-api → Logs**. Boot messages
+- **Logs:** the Render dashboard, under **disk-forensics → Logs**. Boot messages
   show the demo restore, for example `DFIR-2026-001-E001: restored … (SHA-256 verified)`.
 
 ## Environment variables (Render)

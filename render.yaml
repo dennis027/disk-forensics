@@ -10,7 +10,7 @@
 # Full guide: docs/deploy-render.md
 services:
   - type: web
-    name: dfir-evidence-api   # served at dfir-evidence-api.onrender.com (if the name is free)
+    name: disk-forensics   # served at disk-forensics.onrender.com (if the name is free)
     runtime: docker
     plan: free
     region: ohio

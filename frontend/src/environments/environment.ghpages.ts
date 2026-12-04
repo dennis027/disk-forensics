@@ -4,6 +4,6 @@
  * service another URL, change apiOrigin here (and in index.ghpages.html's CSP).
  */
 export const environment = {
-  apiOrigin: 'https://dfir-evidence-api.onrender.com',
+  apiOrigin: 'https://disk-forensics.onrender.com',
   authMode: 'token' as 'session' | 'token',
 };
