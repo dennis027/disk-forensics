@@ -26,6 +26,13 @@ applies.
 * memory and CPU limits, plus Celery hard and soft time limits;
 * `max-tasks-per-child`, so a parser that leaks or misbehaves cannot persist.
 
+> **Hosted demo exception.** The single-container Render deployment
+> ([deploy-render.md](deploy-render.md)) has no `worker-forensic`: evidence is parsed
+> inside the API process, which has network access and a writable store. The controls
+> above do not apply there. Use that deployment only for the synthetic demo case or
+> images you trust. It also replaces the `SameSite=Strict` session cookie with expiring
+> bearer tokens, because its frontend is on another site.
+
 Size caps apply to artifact reads, suspicious-file reads, EVTX record counts,
 search hits and hex reads (64 KiB per request).
 

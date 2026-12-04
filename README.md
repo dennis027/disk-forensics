@@ -25,6 +25,7 @@ of custody record every step.
 - [Screenshots](#screenshots)
 - [Quick start](#quick-start)
 - [Try the demo case](#try-the-demo-case)
+- [Hosted demo (Render + Neon + GitHub Pages)](#hosted-demo-render--neon--github-pages)
 - [Using the platform](#using-the-platform)
 - [Configuration](#configuration)
 - [Architecture](#architecture)
@@ -145,6 +146,26 @@ The full walkthrough, with the expected answers, is in
 builder container, but only at build time. If you want event logs in the image, put
 real-format `.evtx` files in `demo/builder/inputs/evtx/` first. The builder never
 fabricates them.
+
+---
+
+## Hosted demo (Render + Neon + GitHub Pages)
+
+You can also run the platform on free hosting, for people to try the demo case without Docker:
+
+| Part | Host |
+|---|---|
+| Frontend | GitHub Pages: `https://dennis027.github.io/disk-forensics/` |
+| API, analysis, live progress | Render free web service (`render.yaml`) |
+| Database | Neon Postgres |
+
+The hosted setup runs everything in **one process**: no Redis and no separate workers.
+Sign-in uses **bearer tokens** instead of cookies, because the frontend and the API are
+on different sites. The free plan has **no persistent disk**, so the demo case is restored
+(and hash-verified) on every boot, while uploaded images are lost when the service
+restarts. The forensic worker's isolation doesn't exist there, so use it only for the
+synthetic demo or images you trust. Setup steps and trade-offs:
+[docs/deploy-render.md](docs/deploy-render.md).
 
 ---
 
@@ -363,6 +384,7 @@ Compose files.
 | Document | Contents |
 |---|---|
 | [docs/demo-walkthrough.md](docs/demo-walkthrough.md) | The demo case step by step, with expected findings |
+| [docs/deploy-render.md](docs/deploy-render.md) | Hosting on Render, Neon and GitHub Pages |
 | [docs/architecture.md](docs/architecture.md) | Services, data flow, pipeline stages |
 | [docs/security.md](docs/security.md) | Threat model, isolation, CSP, audit integrity |
 | [docs/api.md](docs/api.md) | REST and WebSocket API (OpenAPI at `/api/docs/`) |
@@ -376,4 +398,3 @@ Compose files.
 Use this platform only on evidence you are authorised to examine. It has no
 features for acquiring live systems remotely, and none for bypassing access
 controls or encryption.
-# disk-forensics
