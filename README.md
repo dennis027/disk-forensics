@@ -8,6 +8,23 @@ of custody record every step.
 
 ![Case overview, dark theme](docs/screenshots/overview-dark.png)
 
+### Try it online
+
+**[dennis027.github.io/disk-forensics](https://dennis027.github.io/disk-forensics/)**: sign in with the shared demo account.
+
+| Username | Password |
+|---|---|
+| `demo` | `explore-the-evidence` |
+
+The demo account is an analyst on a **synthetic** training case (DFIR-2026-001, a simulated
+data-exfiltration investigation). You can browse the evidence, file systems, artifacts,
+timeline and suspicious files, search, export, add notes and findings, and generate a
+report. It cannot open cases, upload evidence or manage users. Everyone shares this
+account, so don't enter anything personal.
+
+It runs on free hosting: the first request after 15 minutes of inactivity takes about a
+minute while the server wakes up. If sign-in shows a network error, wait and try again.
+
 > **Ground rules this project follows**
 > * **The platform never executes evidence.** Executable analysis is static only.
 > * **It never invents results.** If a parser fails or a format is unsupported, the
@@ -158,6 +175,9 @@ You can also run the platform on free hosting, for people to try the demo case w
 | Frontend | GitHub Pages: `https://dennis027.github.io/disk-forensics/` |
 | API, analysis, live progress | Render free web service (`render.yaml`) |
 | Database | Neon Postgres |
+
+Visitors sign in with the shared demo account (see [Try it online](#try-it-online)), set
+with `DFIR_DEMO_USERNAME` / `DFIR_DEMO_PASSWORD`.
 
 The hosted setup runs everything in **one process**: no Redis and no separate workers.
 Sign-in uses **bearer tokens** instead of cookies, because the frontend and the API are
