@@ -33,7 +33,24 @@
                 "fonts": true
               }
             },
-            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true },
+            "ghpages": {
+              "budgets": [
+                { "type": "initial", "maximumWarning": "1.5MB", "maximumError": "3MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "8kB", "maximumError": "16kB" }
+              ],
+              "outputHashing": "all",
+              "subresourceIntegrity": true,
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              },
+              "index": { "input": "src/index.ghpages.html", "output": "index.html" },
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.ghpages.ts" }
+              ]
+            }
           },
           "defaultConfiguration": "production"
         },

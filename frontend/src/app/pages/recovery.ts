@@ -63,7 +63,7 @@ import { Empty, Pager, Pill, Spinner } from '../shared/ui';
           <div class="px-3"><div class="label">Preview (validated image, served as inert data)</div>
             <img class="max-h-64 rounded border border-ink-700" [src]="api.url('recovered/' + r.id + '/preview/', { case: ctx.id() })" alt="preview"></div>
         }
-        <div class="flex gap-2 p-3"><a class="btn btn-sm" [href]="api.url('recovered/' + r.id + '/download/', { case: ctx.id() })">Export (audited)</a></div>
+        <div class="flex gap-2 p-3"><button class="btn btn-sm" (click)="api.download('recovered/' + r.id + '/download/', { case: ctx.id() })">Export (audited)</button></div>
         @if (chunk(); as c) {<app-hex-view class="block px-2 pb-2" [dataB64]="c.data_b64" [baseOffset]="0" maxHeight="20rem" />}
       </div>
     }

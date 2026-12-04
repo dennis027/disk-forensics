@@ -1,4 +1,6 @@
-import { Injectable, OnDestroy, signal } from '@angular/core';
+import { Injectable, OnDestroy, inject, signal } from '@angular/core';
+import { Api } from './api';
+import { TokenStore } from './token';
 import { Job } from './models';
 
 /** Live job progress for one case over WebSocket, with reconnect. State of record is always the REST API. */
@@ -7,6 +9,8 @@ export class JobsSocket implements OnDestroy {
   readonly jobs = signal<Map<string, Job>>(new Map());
   readonly connected = signal(false);
   readonly lastUpdate = signal<Job | null>(null);
+  private api = inject(Api);
+  private tokens = inject(TokenStore);
   private ws?: WebSocket;
   private caseId?: string;
   private retry = 0;
@@ -22,8 +26,10 @@ export class JobsSocket implements OnDestroy {
   }
 
   private open() {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    this.ws = new WebSocket(`${proto}://${location.host}/ws/cases/${this.caseId}/jobs/`);
+    // Cross-site build: a WebSocket cannot carry an Authorization header, so the token travels
+    // as a subprotocol (kept out of the URL and access logs). Default build: the session cookie.
+    const token = this.tokens.get();
+    this.ws = new WebSocket(this.api.ws(`ws/cases/${this.caseId}/jobs/`), token ? ['dfir-token', token] : undefined);
     this.ws.onopen = () => { this.connected.set(true); this.retry = 0; };
     this.ws.onmessage = (m) => {
       const msg = JSON.parse(m.data);

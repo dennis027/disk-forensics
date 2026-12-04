@@ -28,7 +28,7 @@ const CATEGORIES = ['FILE', 'EXECUTION', 'USB', 'WEB', 'DOWNLOAD', 'PERSISTENCE'
         <input class="input w-44" type="datetime-local" [(ngModel)]="start" (change)="reload()" title="From (UTC)">
         <input class="input w-44" type="datetime-local" [(ngModel)]="end" (change)="reload()" title="To (UTC)">
         <button class="btn btn-sm" (click)="clearRange()">Clear range</button>
-        <a class="btn btn-sm" [href]="exportUrl()">Export CSV</a>
+        <button class="btn btn-sm" (click)="exportCsv()">Export CSV</button>
       </div>
     </div>
     <div class="flex flex-wrap gap-1 border-b border-ink-700 px-4 py-1.5">
@@ -172,7 +172,7 @@ export class Timeline {
   }
 
   clearRange() { this.start = ''; this.end = ''; this.reload(); }
-  exportUrl() { return this.api.url('timeline/export/', { ...this.params(), format: 'csv' }); }
+  exportCsv() { this.api.download('timeline/export/', { ...this.params(), format: 'csv' }).catch(() => {}); }
   color(i: number) { return PALETTE[i % PALETTE.length]; }
   catColor(c: string) { return PALETTE[Math.max(0, CATEGORIES.indexOf(c)) % PALETTE.length]; }
   fmt(v: string | null) { return ts(v, this.auth.tz()); }

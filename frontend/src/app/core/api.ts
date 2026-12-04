@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Page } from './models';
 
 export type Params = Record<string, string | number | boolean | null | undefined | (string | number)[]>;
@@ -14,11 +15,14 @@ function toParams(p?: Params): HttpParams {
   return hp;
 }
 
-/** Thin, typed wrapper over the REST API. Session cookie + CSRF header are handled by HttpClient. */
+/**
+ * Thin, typed wrapper over the REST API. Auth is added by HttpClient: the session cookie and
+ * CSRF header in the default build, or the bearer token when the API is on another site.
+ */
 @Injectable({ providedIn: 'root' })
 export class Api {
   private http = inject(HttpClient);
-  readonly base = '/api';
+  readonly base = `${environment.apiOrigin}/api`;
 
   get<T>(path: string, params?: Params): Observable<T> {
     return this.http.get<T>(`${this.base}/${path}`, { params: toParams(params) });
@@ -38,6 +42,36 @@ export class Api {
   url(path: string, params?: Params): string {
     const q = toParams(params).toString();
     return `${this.base}/${path}${q ? '?' + q : ''}`;
+  }
+
+  /** WebSocket URL for a path such as `ws/cases/<id>/jobs/`, on the API's host. */
+  ws(path: string): string {
+    const origin = environment.apiOrigin || `${location.protocol}//${location.host}`;
+    return `${origin.replace(/^http/, 'ws')}/${path}`;
+  }
+
+  /**
+   * Download a file from the API. With a session cookie the browser can follow a plain link,
+   * which streams large exports to disk. With a bearer token the request needs a header, so the
+   * file is fetched and saved from memory.
+   */
+  async download(path: string, params?: Params): Promise<void> {
+    const url = this.url(path, params);
+    if (environment.authMode !== 'token') {
+      const a = document.createElement('a');
+      a.href = url;
+      a.click();
+      return;
+    }
+    const res = await firstValueFrom(this.http.get(url, { responseType: 'blob', observe: 'response' }));
+    const cd = res.headers.get('Content-Disposition') ?? '';
+    const name = decodeURIComponent(/filename\*=UTF-8''([^;]+)/i.exec(cd)?.[1] ?? /filename="?([^";]+)"?/i.exec(cd)?.[1] ?? 'download');
+    const href = URL.createObjectURL(res.body as Blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(href), 60_000);
   }
 }
 

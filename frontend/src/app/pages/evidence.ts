@@ -139,7 +139,7 @@ export class EvidenceList {
         for (const [k, v] of Object.entries(meta)) fd.append(k, v);
         for (const f of Array.from(this.files ?? [])) fd.append('files', f, f.name);
         await new Promise<void>((resolve, reject) => {
-          this.http.post('/api/evidence/', fd, { reportProgress: true, observe: 'events' }).subscribe({
+          this.http.post(this.api.url('evidence/'), fd, { reportProgress: true, observe: 'events' }).subscribe({
             next: (ev) => { if (ev.type === HttpEventType.UploadProgress && ev.total) this.uploadPct.set(Math.round((100 * ev.loaded) / ev.total)); },
             error: reject, complete: resolve,
           });

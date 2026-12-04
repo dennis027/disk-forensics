@@ -31,7 +31,7 @@ import { Empty, Pill } from '../shared/ui';
       <tbody>@for (r of reports(); track r.id) {
         <tr><td>{{ r.title }}</td><td>{{ r.fmt }}</td><td><app-pill [value]="r.status" /> @if (r.error) {<div class="text-xs text-rose-300">{{ r.error }}</div>}</td>
           <td class="mono">{{ fmt(r.created_at) }}</td><td>{{ r.generated_by_name }}</td><td class="mono text-xs" [title]="r.sha256">{{ r.sha256?.slice(0, 16) }}{{ r.sha256 ? '…' : '' }}</td>
-          <td>@if (r.status === 'READY') {<a class="btn btn-sm" [href]="api.url('reports/' + r.id + '/download/', { case: ctx.id() })">Download {{ bytes(r.size) }}</a>}</td></tr>
+          <td>@if (r.status === 'READY') {<button class="btn btn-sm" (click)="api.download('reports/' + r.id + '/download/', { case: ctx.id() })">Download {{ bytes(r.size) }}</button>}</td></tr>
       }</tbody></table>
       @if (!reports().length) {<app-empty title="No reports generated" />}</div>
   </div>`,

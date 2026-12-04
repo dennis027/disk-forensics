@@ -101,7 +101,7 @@ interface TreeNode { path: string; name: string; children: number; deleted: bool
               @for (a of d.anomalies; track a) {<div>• {{ explain(a) }}</div>}</div>
           }
           <div class="flex flex-wrap gap-2 p-3">
-            @if (d.entry_type === 'FILE') {<a class="btn btn-sm" [href]="downloadUrl(d)" title="Exports are audited and recorded in chain of custody">Export file</a>}
+            @if (d.entry_type === 'FILE') {<button class="btn btn-sm" (click)="download(d)" title="Exports are audited and recorded in chain of custody">Export file</button>}
             @if (d.first_offset !== null) {<button class="btn btn-sm" (click)="toHex(d)">Open at offset in hex viewer</button>}
             <button class="btn btn-sm" (click)="bookmark(d)">Bookmark</button>
           </div>
@@ -121,7 +121,7 @@ interface TreeNode { path: string; name: string; children: number; deleted: bool
           <table class="tbl"><tbody>@for (s of d.streams; track s.name) {
             <tr><td class="mono">{{ s.name || '(default)' }}</td><td>{{ bytes(s.size) }}</td>
               <td><button class="btn btn-sm" (click)="stream.set(s.name); setTab('hex')">Hex</button>
-                <a class="btn btn-sm ml-1" [href]="downloadUrl(d, s.name)">Export</a></td></tr>
+                <button class="btn btn-sm ml-1" (click)="download(d, s.name)">Export</button></td></tr>
           } @empty {<tr><td class="text-slate-500">No alternate data streams.</td></tr>}</tbody></table>
         }
       </div>
@@ -248,7 +248,9 @@ export class Explorer {
     return map[a] ?? a.replace(/_/g, ' ').toLowerCase();
   }
 
-  downloadUrl(d: any, stream?: string) { return this.api.url(`fs-entries/${d.id}/download/`, { case: this.ctx.id(), stream }); }
+  download(d: any, stream?: string) {
+    this.api.download(`fs-entries/${d.id}/download/`, { case: this.ctx.id(), stream }).catch((e) => this.toasts.err(errorText(e)));
+  }
 
   toHex(d: any) { this.router.navigate(['/cases', this.ctx.id(), 'hex'], { queryParams: { evidence: d.evidence, offset: d.first_offset } }); }
 
