@@ -1,0 +1,167 @@
+{
+  "case": {
+    "case_number": "DFIR-2026-001",
+    "classification": "TRAINING",
+    "description": "Training scenario (synthetic). Halvorsen Dynamics (fictional) suspects that confidential Project Aurora files left the company on a USB stick shortly before an employee's resignation. Examine the workstation image and the recovered USB stick.",
+    "source_timezone": "Europe/Oslo",
+    "title": "Suspicious Data Exfiltration Investigation"
+  },
+  "evidence": [
+    {
+      "acquired_by": "Demo builder (synthetic)",
+      "acquisition_method": "Synthetic image built from scratch; not acquired from a real device",
+      "acquisition_tool": "ewfacquire (libewf)",
+      "evidence_number": "DFIR-2026-001-E001",
+      "files": [
+        "DFIR-2026-001-E001.E01"
+      ],
+      "kind": "DISK",
+      "label": "Workstation HD-WS-0142 \u2014 system disk",
+      "media_sha256": "203b0dd2d1a149374f8f22e12b7a9373bbc0a2f800a58b05d736f20b4eff0d80",
+      "media_size": 203423744,
+      "source_make": "SyntheticDisk",
+      "source_model": "SD-256 (fictional)",
+      "source_serial": "SYN-0142-0001"
+    },
+    {
+      "acquired_by": "Demo builder (synthetic)",
+      "acquisition_method": "Synthetic image built from scratch; not acquired from a real device",
+      "acquisition_tool": "ewfacquire (libewf)",
+      "evidence_number": "DFIR-2026-001-E002",
+      "files": [
+        "DFIR-2026-001-E002.E01"
+      ],
+      "kind": "REMOVABLE",
+      "label": "USB stick 'TRANSFER' (SanDisk Cruzer Blade)",
+      "media_sha256": "76fdc7f3804c55a09b498c1cb5461aa38b73c2287d31a21dfa6a541df91189a1",
+      "media_size": 68157440,
+      "source_make": "SanDisk",
+      "source_model": "Cruzer Blade",
+      "source_serial": "4C530001230417115234"
+    }
+  ],
+  "evtx_supplied": [],
+  "ground_truth": {
+    "carvable_laptop": [
+      {
+        "offset": 202174464,
+        "sha256": "f7b6a84daa19588e67ceca8f94f4b2b57491e7ab01e2bb77dfdc6c44af7d3c2f",
+        "type": "pdf"
+      },
+      {
+        "offset": 202076160,
+        "sha256": "fb20dcb380d815f7b1a8d2a524b35a2a96f9efe13913ff511a81bccf966cba38",
+        "type": "jpeg"
+      }
+    ],
+    "carvable_usb": [
+      {
+        "offset": 68084736,
+        "sha256": "fca2c2526e644e15a542f532deab114eafca5ed1393ef97ea53aaa52c5743ebd",
+        "type": "png"
+      }
+    ],
+    "computer_name": "HD-WS-0142",
+    "deleted_laptop": {
+      "deleted": "2026-03-11T18:10:00+00:00",
+      "path": "/Users/jmorrow/Documents/todo_friday.txt",
+      "sha256": "a51b6d024a11ca6ebf2bd176842800f0a787dcbf9a12c670ad5514a0b35ddcd1"
+    },
+    "deleted_usb": {
+      "path": "/Aurora/aurora_backup.zip",
+      "sha256": "fc244d6b84efcf64873389880a1a80494b9745b517a6cccc3ac20b2b2c49217c"
+    },
+    "download": {
+      "end": "2026-03-10T14:20:05+00:00",
+      "target": "C:\\Users\\jmorrow\\Downloads\\sync_helper.exe",
+      "url": "https://files-share.example/dl/sync_helper.exe"
+    },
+    "lnk_to_usb": [
+      "E:\\Aurora",
+      "E:\\Aurora\\Customer_List_Q1.xlsx"
+    ],
+    "ntfs_volume_serial": "7A3E19C24A5B6C7D",
+    "recycle_bin": {
+      "deleted": "2026-03-11T18:08:00+00:00",
+      "original_path": "C:\\Users\\jmorrow\\Documents\\aurora_backup.zip",
+      "sha256": "fc244d6b84efcf64873389880a1a80494b9745b517a6cccc3ac20b2b2c49217c"
+    },
+    "shared_files_laptop_and_usb": {
+      "Aurora_Roadmap.pdf": "637bb938d1a4cdd0aa4df774a98fad5d8fba9b093be42f13561951b1daf9daf6",
+      "Customer_List_Q1.xlsx": "b9ba8e5ec282f97340a69da7d5173a8c6a519d8736f9ddb223ea616006aae100",
+      "Project_Aurora_Specs.docx": "23fb26b32bd4941c07c43bd6a693cab9b40c2afd092a04f9df35722d02975bef",
+      "cv_jmorrow.pdf": "7b4b47af418e9c8c2b7978a00fc4b9cf6ff28ed948fdd6412e07302933a5c88b"
+    },
+    "suspicious_exe": {
+      "fn_created": "2026-03-10T14:24:00+00:00",
+      "paths": [
+        "/Users/jmorrow/Downloads/sync_helper.exe",
+        "/Users/jmorrow/AppData/Roaming/SyncHelper/synchelper.exe"
+      ],
+      "persistence": {
+        "run_key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SyncHelper",
+        "task": "\\SyncHelperUpdate"
+      },
+      "prefetch_run_count": 4,
+      "sha256": "9466f214e0e7075ec44c63b90e84d8dbe2796d8c442723851eb7c581efe66426",
+      "si_created": "2021-06-14T07:12:44+00:00",
+      "timestomped_path": "/Users/jmorrow/AppData/Roaming/SyncHelper/synchelper.exe"
+    },
+    "timeline_utc": {
+      "aurora_docs_created": "2026-02-16T10:05:00+00:00",
+      "aurora_docs_modified": "2026-03-06T15:40:00+00:00",
+      "careers_visit": "2026-03-11T17:30:00+00:00",
+      "clear_history_visit": "2026-03-11T18:12:00+00:00",
+      "download_end": "2026-03-10T14:20:05+00:00",
+      "download_start": "2026-03-10T14:19:40+00:00",
+      "dropper_run": "2026-03-10T14:22:10+00:00",
+      "fileshare_visit": "2026-03-10T14:15:00+00:00",
+      "helper_runs": [
+        "2026-03-10T14:26:30+00:00",
+        "2026-03-11T08:02:00+00:00",
+        "2026-03-11T17:47:00+00:00",
+        "2026-03-11T17:58:00+00:00"
+      ],
+      "intranet_visit": "2026-03-09T08:10:00+00:00",
+      "notepad_last": "2026-03-11T17:40:00+00:00",
+      "os_install": "2025-11-10T09:30:00+00:00",
+      "persist_copy": "2026-03-10T14:24:00+00:00",
+      "run_key": "2026-03-10T14:26:00+00:00",
+      "search_1": "2026-03-10T13:58:00+00:00",
+      "search_2": "2026-03-10T14:03:00+00:00",
+      "shutdown": "2026-03-11T18:30:00+00:00",
+      "specs_opened": "2026-03-09T08:20:00+00:00",
+      "task_registered": "2026-03-10T14:27:00+00:00",
+      "timestomp_value": "2021-06-14T07:12:44+00:00",
+      "todo_deleted": "2026-03-11T18:10:00+00:00",
+      "todo_written": "2026-03-11T17:38:00+00:00",
+      "usb_copy": "2026-03-11T17:52:00+00:00",
+      "usb_first_install": "2026-03-11T17:45:12+00:00",
+      "usb_folder_opened": "2026-03-11T17:53:00+00:00",
+      "usb_mount": "2026-03-11T17:45:40+00:00",
+      "usb_removed": "2026-03-11T18:05:30+00:00",
+      "usb_xlsx_opened": "2026-03-11T17:54:00+00:00",
+      "usb_zip_deleted": "2026-03-11T17:59:00+00:00",
+      "user_created": "2025-11-10T09:52:00+00:00",
+      "zip_created": "2026-03-11T17:49:00+00:00",
+      "zip_recycled": "2026-03-11T18:08:00+00:00"
+    },
+    "timezone": "W. Europe Standard Time",
+    "usb": {
+      "drive_letter": "E:",
+      "first_install": "2026-03-11T17:45:12+00:00",
+      "last_arrival": "2026-03-11T17:45:40+00:00",
+      "last_removal": "2026-03-11T18:05:30+00:00",
+      "product": "Cruzer Blade",
+      "serial": "4C530001230417115234",
+      "vendor": "SanDisk",
+      "volume_label": "TRANSFER",
+      "volume_serial": "5E1A-2B3C"
+    },
+    "usb_fat_times_are_local": "Europe/Oslo (UTC+01:00)",
+    "user": "jmorrow",
+    "user_sid": "S-1-5-21-3311000000-2026001001-1420142000-1001"
+  },
+  "notice": "Fictional, synthetic training evidence. No real person, organisation or device is depicted.",
+  "synthetic": true
+}
