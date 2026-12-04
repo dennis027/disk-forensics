@@ -1,0 +1,322 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: the Theme service sets data-theme on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ===========================
+   DESIGN TOKENS
+   Role-named: --gray-900 is always the strongest text and --gray-50 the page
+   background, whatever the theme. Light values first, dark below.
+   =========================== */
+:root {
+  color-scheme: light;
+  --brand-25: #f2f7ff;
+  --brand-50: #ecf3ff;
+  --brand-100: #dde9ff;
+  --brand-300: #9cb9ff;
+  --brand-500: #465fff;
+  --brand-600: #3641f5;
+  --brand-700: #2a31d8;
+  /* Fills that carry white text keep their value in both themes */
+  --brand-solid: #465fff;
+  --brand-solid-hover: #3641f5;
+
+  --gray-25: #fcfcfd;
+  --gray-50: #f9fafb;
+  --gray-100: #f2f4f7;
+  --gray-200: #e4e7ec;
+  --gray-300: #d0d5dd;
+  --gray-400: #98a2b3;
+  --gray-500: #667085;
+  --gray-600: #475467;
+  --gray-700: #344054;
+  --gray-800: #1d2939;
+  --gray-900: #101828;
+
+  --success-50: #ecfdf3;
+  --success-500: #12b76a;
+  --success-600: #039855;
+  --error-50: #fef3f2;
+  --error-500: #f04438;
+  --error-600: #d92d20;
+  --warning-50: #fffaeb;
+  --warning-500: #f79009;
+  --warning-600: #dc6803;
+  --violet-50: #f4f3ff;
+  --violet-600: #6938ef;
+
+  --surface: #ffffff;
+  --overlay: rgba(16, 24, 40, 0.5);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-25: #141a35;
+  --brand-50: #1a2247;
+  --brand-100: #27337a;
+  --brand-300: #4458d6;
+  --brand-500: #7592ff;
+  --brand-600: #9cb9ff;
+  --brand-700: #c2d6ff;
+
+  --gray-25: #111622;
+  --gray-50: #0c111d;
+  --gray-100: #1f242f;
+  --gray-200: #2a303c;
+  --gray-300: #3a404d;
+  --gray-400: #85888e;
+  --gray-500: #94969c;
+  --gray-600: #b0b2b6;
+  --gray-700: #cecfd2;
+  --gray-800: #ececed;
+  --gray-900: #f5f5f6;
+
+  --success-50: #0b2a1e;
+  --success-500: #17b26a;
+  --success-600: #47cd89;
+  --error-50: #2f1513;
+  --error-500: #f04438;
+  --error-600: #f97066;
+  --warning-50: #2f1f08;
+  --warning-500: #f79009;
+  --warning-600: #fdb022;
+  --violet-50: #221a45;
+  --violet-600: #a48afb;
+
+  --surface: #161b26;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 16px -4px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+}
+
+/* ===========================
+   TAILWIND PALETTE → TOKENS
+   The pages are written with ink-*, slate-* and sky-* utilities. Pointing those
+   colours at the tokens gives every page both themes without touching it.
+   =========================== */
+@theme {
+  --font-sans: "Outfit Variable", "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+
+  --color-ink-950: var(--gray-50);
+  --color-ink-900: var(--surface);
+  --color-ink-850: var(--gray-50);
+  --color-ink-800: var(--gray-100);
+  --color-ink-700: var(--gray-200);
+  --color-ink-600: var(--gray-300);
+
+  --color-slate-50: var(--gray-900);
+  --color-slate-100: var(--gray-900);
+  --color-slate-200: var(--gray-800);
+  --color-slate-300: var(--gray-700);
+  --color-slate-400: var(--gray-500);
+  --color-slate-500: var(--gray-400);
+  --color-slate-600: var(--gray-300);
+  --color-slate-700: var(--gray-200);
+  --color-slate-800: var(--gray-100);
+  --color-slate-900: var(--gray-50);
+
+  --color-sky-50: var(--brand-25);
+  --color-sky-100: var(--brand-50);
+  --color-sky-200: var(--brand-600);
+  --color-sky-300: var(--brand-500);
+  --color-sky-400: var(--brand-500);
+  --color-sky-500: var(--brand-solid);
+  --color-sky-600: var(--brand-solid);
+  --color-sky-700: var(--brand-300);
+  --color-sky-800: var(--brand-100);
+  --color-sky-900: var(--brand-100);
+  --color-sky-950: var(--brand-50);
+
+  --color-accent: var(--brand-500);
+  --color-synthetic: #f59e0b;
+}
+
+/* Status colours: Tailwind's 200–400 shades are made for dark backgrounds.
+   In the light theme they become the readable 700/800 shades, and the very
+   dark tints (900/950) become pale ones. */
+html:not([data-theme="dark"]) {
+  --color-emerald-100: #065f46; --color-emerald-200: #065f46; --color-emerald-300: #047857; --color-emerald-400: #059669;
+  --color-emerald-900: #d1fae5; --color-emerald-950: #ecfdf5;
+  --color-rose-100: #9f1239; --color-rose-200: #9f1239; --color-rose-300: #be123c; --color-rose-400: #e11d48;
+  --color-rose-900: #ffe4e6; --color-rose-950: #fff1f2;
+  --color-amber-100: #92400e; --color-amber-200: #92400e; --color-amber-300: #b45309; --color-amber-400: #d97706;
+  --color-amber-900: #fef3c7; --color-amber-950: #fffbeb;
+  --color-violet-100: #5b21b6; --color-violet-200: #5b21b6; --color-violet-300: #6d28d9; --color-violet-400: #7c3aed;
+  --color-violet-900: #ede9fe; --color-violet-950: #f5f3ff;
+}
+
+/* ===========================
+   SHARED COMPONENTS
+   =========================== */
+@layer components {
+  /* Cards */
+  .panel { @apply rounded-2xl border border-ink-700 bg-ink-900; }
+  .panel-h { @apply flex items-center justify-between gap-3 border-b border-ink-700 px-5 py-3.5 text-[15px] font-semibold text-slate-200; }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-ink-600 bg-ink-900 px-4 text-sm font-medium
+           whitespace-nowrap text-slate-300 transition-colors hover:bg-ink-800 hover:text-slate-200
+           disabled:cursor-not-allowed disabled:opacity-40;
+    box-shadow: var(--shadow-xs);
+  }
+  .btn-primary { @apply border-transparent text-white hover:text-white; background: var(--brand-solid); }
+  .btn-primary:hover:not(:disabled) { background: var(--brand-solid-hover); }
+  .btn-danger { @apply border-transparent text-white hover:text-white; background: var(--error-500); }
+  .btn-danger:hover:not(:disabled) { background: var(--error-600); }
+  /* Brand-tinted outline: a row's main action ("Statement" in the KodiDesk lists) */
+  .btn-soft { @apply border-sky-800 text-sky-300 hover:text-sky-200; background: var(--brand-25); }
+  .btn-soft:hover:not(:disabled) { background: var(--brand-50); }
+  .btn-sm { @apply h-8 gap-1.5 rounded-lg px-3 text-[13px]; }
+  .btn-icon { @apply h-10 w-10 px-0; }
+  .btn-ghost { @apply border-transparent bg-transparent shadow-none; box-shadow: none; }
+
+  /* Forms */
+  .input {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-900 px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500
+           transition-colors focus:border-sky-700 focus:outline-none;
+    box-shadow: var(--shadow-xs);
+  }
+  .input:focus { box-shadow: 0 0 0 4px var(--brand-50); }
+  select.input { @apply pr-8; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-slate-300; }
+
+  /* Tables */
+  .tbl { @apply w-full border-collapse text-left text-sm; }
+  .tbl th { @apply sticky top-0 z-10 border-b border-ink-700 bg-ink-850 px-4 py-3 text-xs font-medium whitespace-nowrap text-slate-400; }
+  .tbl td { @apply border-b border-ink-800 px-4 py-2.5 align-middle text-slate-300; }
+  .tbl tbody tr:last-child td { @apply border-b-0; }
+  .tbl tr.row { @apply cursor-pointer transition-colors hover:bg-ink-850; }
+  .tbl tr.sel { @apply bg-sky-950 hover:bg-sky-950; }
+  .tbl-roomy td { @apply py-3.5; }
+
+  .mono { @apply font-mono text-xs; }
+  .kv { @apply grid grid-cols-[minmax(9rem,max-content)_1fr] gap-x-4 gap-y-1.5 text-sm; }
+  .kv dt { @apply text-slate-400; }
+  .kv dd { @apply break-all text-slate-200; }
+
+  /* Underline tabs (detail pages) */
+  .tab { @apply -mb-px border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200; }
+  .tab-on { @apply border-sky-500 text-sky-300 hover:text-sky-300; }
+
+  /* Segmented filter: All 16 | Owing 9 | No unit 3 */
+  .seg { @apply inline-flex rounded-[10px] bg-ink-800 p-1; }
+  .seg > button, .seg > a {
+    @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap text-slate-400 transition-colors hover:text-slate-200;
+  }
+  .seg > .on { @apply bg-ink-900 text-slate-100; box-shadow: var(--shadow-xs); }
+  .seg .count { @apply min-w-[22px] rounded-full bg-ink-700 px-[7px] py-px text-center text-xs text-slate-300; }
+  .seg > .on .count { background: var(--brand-50); color: var(--brand-500); }
+
+  /* Status chips */
+  .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap; background: var(--gray-100); color: var(--gray-700); }
+  .chip-success { background: var(--success-50); color: var(--success-600); }
+  .chip-error   { background: var(--error-50);   color: var(--error-600); }
+  .chip-error-strong { background: var(--error-500); color: #fff; }
+  .chip-warning { background: var(--warning-50); color: var(--warning-600); }
+  .chip-brand   { background: var(--brand-50);   color: var(--brand-600); }
+  .chip-violet  { background: var(--violet-50);  color: var(--violet-600); }
+  .chip-muted   { background: var(--gray-100);   color: var(--gray-500); }
+  .chip-synthetic { background: var(--warning-50); color: var(--warning-600); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warning-500) 45%, transparent); }
+
+  /* Page pieces */
+  .page { @apply mx-auto w-full max-w-[1400px] p-4 md:p-6; }
+  .page-title { @apply text-2xl font-semibold tracking-tight text-slate-100; }
+  .page-sub { @apply mt-1 text-sm text-slate-400; }
+
+  .stat-grid { @apply mb-5 grid grid-cols-2 gap-4 xl:grid-cols-4; }
+  .stat {
+    @apply flex items-center gap-3.5 rounded-2xl border border-ink-700 bg-ink-900 px-[18px] py-4 transition-colors;
+  }
+  a.stat:hover { border-color: var(--brand-300); }
+  .stat-icon { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white; background: var(--tone, var(--brand-solid)); }
+  .stat-label { @apply block text-[13px] text-slate-400; }
+  .stat-value { @apply text-xl font-bold text-slate-100 tabular-nums; }
+  .stat-extra { @apply ml-1.5 text-[13px] font-medium text-slate-300; }
+  .tone-brand  { --tone: #465fff; }
+  .tone-green  { --tone: #12b76a; }
+  .tone-purple { --tone: #7e33e0; }
+  .tone-pink   { --tone: #fb2e86; }
+  .tone-amber  { --tone: #f79009; }
+  .tone-red    { --tone: #f04438; }
+  .tone-cyan   { --tone: #06aed4; }
+  .tone-navy   { --tone: #151875; }
+
+  .toolbar { @apply flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 px-5 py-4; }
+  .search-box { @apply relative w-full sm:w-80; }
+  .search-box .input { @apply h-11 pr-10; }
+  .search-box svg { @apply pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-slate-400; }
+
+  .avatar {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold;
+    background: var(--brand-50); color: var(--brand-500);
+  }
+  .stack { @apply flex min-w-0 flex-col leading-snug; }
+  .stack > strong { @apply font-medium text-slate-200; }
+  .stack > small { @apply text-xs text-slate-400; }
+
+  /* Hint banners (guided tour, synthetic evidence) */
+  .tip {
+    @apply flex items-center gap-3 rounded-xl border px-4 py-3 text-sm text-slate-300;
+    border-color: var(--brand-100); background: var(--brand-25);
+  }
+  .tip-step { @apply rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap; background: var(--brand-50); color: var(--brand-600); }
+  .tip-warn { border-color: color-mix(in oklab, var(--warning-500) 40%, transparent); background: var(--warning-50); }
+
+  /* Pop-over menus */
+  .menu {
+    @apply absolute z-50 mt-2 min-w-56 overflow-hidden rounded-xl border border-ink-700 bg-ink-900 py-1.5;
+    box-shadow: var(--shadow-lg);
+  }
+  .menu-item { @apply flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-300 hover:bg-ink-800 hover:text-slate-200; }
+  .menu-item > app-icon { @apply text-slate-400; }
+  .menu-head { @apply px-4 pt-2 pb-1.5 text-xs font-medium tracking-wide text-slate-500 uppercase; }
+  .menu-sep { @apply my-1.5 border-t border-ink-700; }
+
+  /* App frame */
+  .nav-heading { @apply mx-3 mt-5 mb-2 text-xs tracking-[0.04em] text-slate-500 uppercase; }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-ink-800 hover:text-slate-200;
+  }
+  .nav-link > app-icon { @apply text-slate-400 transition-colors; }
+  .nav-link.nav-on { background: var(--brand-50); color: var(--brand-500); }
+  .nav-link.nav-on > app-icon { color: var(--brand-500); }
+  .brand-mark { @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-white; background: var(--brand-solid); }
+
+  .topbar-btn {
+    @apply relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-700 bg-ink-900 text-slate-400
+           transition-colors hover:bg-ink-800 hover:text-slate-200;
+  }
+  .topbar-badge {
+    @apply absolute -top-1.5 -right-1.5 h-5 min-w-5 rounded-full px-[5px] text-center text-[11px] leading-4 font-semibold text-white;
+    border: 2px solid var(--surface); background: var(--error-500);
+  }
+  kbd { @apply rounded-md border border-ink-700 bg-ink-900 px-1.5 py-0.5 font-sans text-[11px] text-slate-400; }
+}
+
+html, body { height: 100%; }
+body { @apply bg-ink-950 font-sans text-slate-300 antialiased; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Collapsed sidebar on desktop: icons only, section names become thin dividers.
+   Unlayered so it wins over the width/padding utilities on the <aside>. */
+.sb-divider { display: none; }
+@media (min-width: 1024px) {
+  .sidebar.sb-collapsed { width: 84px; padding-left: 16px; padding-right: 16px; }
+  .sb-collapsed .sb-label, .sb-collapsed .nav-heading { display: none; }
+  .sb-collapsed .sb-divider { display: block; }
+  .sb-collapsed .sb-center, .sb-collapsed .nav-link { justify-content: center; }
+  .sb-collapsed .nav-link { padding-left: 0; padding-right: 0; }
+}
