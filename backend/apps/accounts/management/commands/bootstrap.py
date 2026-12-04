@@ -21,4 +21,9 @@ class Command(BaseCommand):
                                           full_name="Platform Administrator")
             self.stdout.write(f"created super administrator '{username}'")
         load_builtin_yara()
+        from apps.accounts.demo import ensure_demo_account
+
+        msg = ensure_demo_account()
+        if msg:
+            self.stdout.write(msg)
         self.stdout.write("bootstrap complete")

@@ -105,6 +105,7 @@ The start script still runs `migrate`; after CI has migrated, it has nothing to 
 | `DJANGO_ALLOWED_HOSTS` | `.onrender.com` | The API's own host name |
 | `DJANGO_SECRET_KEY` | generated | Django signing key |
 | `DFIR_ADMIN_USERNAME` / `DFIR_ADMIN_PASSWORD` | `admin` / generated | First administrator, created once |
+| `DFIR_DEMO_USERNAME` / `DFIR_DEMO_PASSWORD` | `demo` / `explore-the-evidence` | Shared public demo account, shown on the sign-in page. An analyst on the demo case only: it can't open cases, upload evidence, manage users or edit its profile. The password is re-applied at every boot. Keep both equal to `demoLogin` in `frontend/src/environments/environment.ghpages.ts` |
 | `MAX_UPLOAD_BYTES` | 1 GB | Upload limit. The container's disk is small and temporary |
 
 ## Running the hosted configuration locally

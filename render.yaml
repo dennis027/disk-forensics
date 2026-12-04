@@ -49,6 +49,12 @@ services:
         value: admin
       - key: DFIR_ADMIN_PASSWORD
         generateValue: true   # shown under the service's Environment tab
+      # Shared public demo account (an analyst on the demo case). The frontend shows these
+      # credentials on the sign-in page: keep them equal to environment.ghpages.ts.
+      - key: DFIR_DEMO_USERNAME
+        value: demo
+      - key: DFIR_DEMO_PASSWORD
+        value: explore-the-evidence
       # The container's disk is small and temporary: keep uploads modest.
       - key: MAX_UPLOAD_BYTES
         value: "1073741824"

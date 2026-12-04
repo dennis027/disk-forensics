@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { errorText } from '../core/api';
 import { Auth } from '../core/auth';
 import { Theme } from '../core/theme';
+import { environment } from '../../environments/environment';
 import { Icon } from '../shared/icon';
 
 @Component({
@@ -22,6 +23,17 @@ import { Icon } from '../shared/icon';
         </div>
         <h1 class="text-3xl font-semibold tracking-tight text-slate-100">Sign in</h1>
         <p class="mt-2 mb-8 text-sm text-slate-400">Authorised investigators only. All access is audited.</p>
+        @if (demo; as d) {
+          <div class="mb-7 rounded-lg border border-sky-400/30 bg-sky-400/10 px-4 py-3.5 text-sm">
+            <div class="mb-1 font-semibold text-slate-100">Try the demo</div>
+            <p class="mb-3 text-slate-400">A shared analyst account on a synthetic case. Please don't enter anything personal.</p>
+            <div class="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-slate-300">
+              <span class="text-slate-400">Username</span><span class="mono">{{ d.username }}</span>
+              <span class="text-slate-400">Password</span><span class="mono">{{ d.password }}</span>
+            </div>
+            <button type="button" class="btn btn-soft h-9" [disabled]="busy()" (click)="useDemo()">Sign in as demo</button>
+          </div>
+        }
 
         <label class="label" for="u">Username</label>
         <input id="u" class="input mb-5 h-11" name="u" autocomplete="username" [(ngModel)]="username" required placeholder="Your username">
@@ -59,6 +71,14 @@ export class Login {
   password = '';
   busy = signal(false);
   error = signal('');
+  demo = environment.demoLogin;
+
+  useDemo() {
+    if (!this.demo) return;
+    this.username = this.demo.username;
+    this.password = this.demo.password;
+    this.submit();
+  }
 
   async submit() {
     this.busy.set(true);

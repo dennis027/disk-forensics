@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.audit.service import record
 
+from .demo import is_demo_account
 from .models import User
 from .serializers import MeSerializer, UserSerializer
 from .tokens import issue_token, revoke_token
@@ -65,6 +66,9 @@ class MeView(APIView):
         return Response(MeSerializer(request.user).data)
 
     def patch(self, request):
+        if is_demo_account(request.user):
+            return Response({"detail": "The shared demo account's profile cannot be changed."},
+                            status=status.HTTP_403_FORBIDDEN)
         s = MeSerializer(request.user, data=request.data, partial=True)
         s.is_valid(raise_exception=True)
         s.save()

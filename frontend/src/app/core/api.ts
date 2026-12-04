@@ -79,7 +79,11 @@ export class Api {
 export function errorText(err: any): string {
   const e = err?.error;
   if (!e) return err?.message ?? 'Request failed';
-  if (typeof e === 'string') return e.slice(0, 300);
+  if (typeof e === 'string') {
+    // An HTML error page (proxy or server crash) is not a message: summarise it.
+    if (/^\s*</.test(e)) return err?.status >= 500 ? `Server error (${err.status}). Try again in a moment.` : `Request failed (${err?.status ?? 'network'})`;
+    return e.slice(0, 300);
+  }
   if (e.detail) return String(e.detail);
   if (Array.isArray(e)) return e.join(' ');
   return Object.entries(e).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ');

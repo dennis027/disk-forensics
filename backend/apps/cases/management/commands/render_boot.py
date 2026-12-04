@@ -53,7 +53,9 @@ class Command(BaseCommand):
         demo = Case.objects.filter(is_demo=True).first()
         if demo is None:
             call_command("load_demo")
+            self._demo_account()
             return
+        self._demo_account()
 
         for ev in EvidenceItem.objects.filter(case__is_demo=True, is_synthetic=True).exclude(store_dir=""):
             self._restore_demo(ev)
@@ -63,6 +65,13 @@ class Command(BaseCommand):
         if lost:
             self.stdout.write(self.style.WARNING(
                 f"{len(lost)} uploaded evidence item(s) have no files in this container (not persistent): {', '.join(lost)}"))
+
+    def _demo_account(self):
+        from apps.accounts.demo import ensure_demo_account
+
+        msg = ensure_demo_account()  # joins the demo case, which may have just been created
+        if msg:
+            self.stdout.write(msg)
 
     def _restore_demo(self, ev):
         store = settings.EVIDENCE_ROOT / ev.store_dir

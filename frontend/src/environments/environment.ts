@@ -4,4 +4,6 @@ export const environment = {
   apiOrigin: '',
   /** 'session': HttpOnly cookie + CSRF. 'token': bearer token (cross-site hosting). */
   authMode: 'session' as 'session' | 'token',
+  /** Shared demo account shown on the sign-in page (hosted demo only). */
+  demoLogin: null as null | { username: string; password: string },
 };

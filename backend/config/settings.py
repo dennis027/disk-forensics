@@ -28,6 +28,9 @@ CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "h
 # "token": the SPA is on another site (GitHub Pages). Browsers block third-party cookies, so the
 #   API issues an expiring bearer token at login instead. See docs/deploy-render.md.
 AUTH_MODE = env("DFIR_AUTH_MODE", "session")
+# Shared public demo account (hosted demo): see apps/accounts/demo.py. Off unless both are set.
+DEMO_USERNAME = env("DFIR_DEMO_USERNAME", "")
+DEMO_PASSWORD = env("DFIR_DEMO_PASSWORD", "")
 if AUTH_MODE not in ("session", "token"):
     raise RuntimeError("DFIR_AUTH_MODE must be 'session' or 'token'")
 TOKEN_TTL_SECONDS = int(env("DFIR_TOKEN_TTL_SECONDS", str(8 * 3600)))

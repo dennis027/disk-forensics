@@ -6,4 +6,6 @@
 export const environment = {
   apiOrigin: 'https://disk-forensics.onrender.com',
   authMode: 'token' as 'session' | 'token',
+  /** Public demo account: must match DFIR_DEMO_USERNAME / DFIR_DEMO_PASSWORD on Render. */
+  demoLogin: { username: 'demo', password: 'explore-the-evidence' } as null | { username: string; password: string },
 };
