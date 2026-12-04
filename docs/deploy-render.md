@@ -28,12 +28,14 @@ boot, with a message saying why. Run them again.
 
 ### 1. Neon: create the database
 
-1. At https://console.neon.tech create a project. Choose **AWS Europe Central (Frankfurt)**
-   so the database sits next to Render's Frankfurt region.
+1. At https://console.neon.tech create a project. Choose **AWS US East 2 (Ohio)**
+   so the database sits next to Render's Ohio region (`region: ohio` in `render.yaml`).
+   If you pick another Neon region, change `region` in `render.yaml` to the closest Render
+   region: every analysis run makes thousands of queries, so distance adds up.
 2. On the project dashboard, select **Connect**, then turn **Connection pooling off** (the
    *direct* connection), and copy the connection string. It looks like:
    ```
-   postgresql://neondb_owner:…@ep-xxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+   postgresql://neondb_owner:…@ep-xxxx.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require
    ```
    The direct connection is recommended. If you use the pooled one (`-pooler` in the host
    name), the API turns off server-side cursors automatically.
@@ -45,7 +47,8 @@ role is allowed to do both.
 
 1. At https://dashboard.render.com select **New → Blueprint** and connect the
    `dennis027/disk-forensics` repository. Render reads [`render.yaml`](../render.yaml).
-2. When asked for `DATABASE_URL`, paste the Neon connection string.
+2. When asked for `DATABASE_URL`, paste the Neon connection string. Paste it only
+   there: never commit it to the repository.
 3. Apply. The first build compiles The Sleuth Kit and libewf, which takes about 10–15 minutes.
 4. Get your admin password: **dfir-evidence-api → Environment → `DFIR_ADMIN_PASSWORD`**.
    The username is `admin`.

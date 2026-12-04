@@ -1,5 +1,5 @@
 # Render Blueprint: the DFIR API as one free web service, next to a Neon database.
-# Frankfurt sits next to Neon's aws eu-central-1 region.
+# Ohio sits next to Neon's aws us-east-2 region, where the database lives.
 #
 # The Compose stack's separate workers, Redis and nginx do not exist here:
 #   - Celery tasks run on a background thread in the API process (DFIR_INPROCESS_TASKS).
@@ -13,7 +13,7 @@ services:
     name: dfir-evidence-api   # served at dfir-evidence-api.onrender.com (if the name is free)
     runtime: docker
     plan: free
-    region: frankfurt
+    region: ohio
     dockerContext: .
     dockerfilePath: ./backend/Dockerfile
     dockerCommand: /app/render-start.sh
